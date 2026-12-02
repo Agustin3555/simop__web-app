@@ -31,7 +31,7 @@ export const Cell = ({
     async ({ formValues, setSuccess, setError }) => {
       try {
         const data: ServiceData = {}
-        writeFormValue(formValues, data)
+        writeFormValue(formValues, data, true)
         await updater!(rowId, data)
 
         await setSuccess()

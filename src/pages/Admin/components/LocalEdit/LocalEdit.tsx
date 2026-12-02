@@ -40,13 +40,15 @@ const areFieldValuesEqual = (a: unknown, b: unknown): boolean => {
 }
 
 const getComparableValue = (value: unknown, column: ColumnDef): unknown => {
+  if (value == null && column.type !== 'ref') return null
+
   if (column.type === 'ref') {
     const getId = (ref: unknown) =>
       typeof ref === 'object' && ref !== null && 'id' in ref ? ref.id : ref
 
     if (column.isMultiple) {
       return Array.isArray(value)
-        ? value.map(getId)
+        ? value.map(getId).filter(id => id != null)
         : value == null
           ? []
           : value
@@ -128,7 +130,14 @@ const LocalEditBody = () => {
           const column = columns.find(c => c.usefulDef.key === columnKey)!
           const columnDef = columnDefs.find(c => c.key === columnKey)!
           const fieldData: Record<string, unknown> = {}
-          column.writeFormValue(formValues, fieldData)
+          const mix = selectedEntities.some(
+            e =>
+              !areFieldValuesEqual(
+                selectedEntities[0][columnKey],
+                e[columnKey],
+              ),
+          )
+          column.writeFormValue(formValues, fieldData, !mix)
 
           Object.entries(fieldData).forEach(([key, value]) => {
             const newValue = getComparableValue(value, columnDef)

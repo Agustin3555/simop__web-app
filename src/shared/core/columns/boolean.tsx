@@ -85,17 +85,19 @@ export const buildBooleanColumnBehavior = (
       )
     },
 
-    writeFormValue: (formValues, accData) => {
+    writeFormValue: (formValues, accData, clearEmpty = false) => {
       if (!allowNull) {
         accData[key] = formValues.get.boolean(key)
         return
       }
 
       const value = formValues.get.string(key)
-      if (!value) return
+      const selected = value ? (JSON.parse(value) as string[]) : []
 
-      const selected = JSON.parse(value) as string[]
-      if (selected.length === 0) return
+      if (selected.length === 0) {
+        if (clearEmpty) accData[key] = null
+        return
+      }
 
       accData[key] = selected[0] === 'true'
     },

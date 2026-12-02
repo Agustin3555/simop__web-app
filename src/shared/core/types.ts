@@ -78,6 +78,7 @@ export type ColumnBehavior = {
   writeFormValue: (
     formValues: FormValues,
     accData: Record<string, unknown>,
+    clearEmpty?: boolean,
   ) => void
 
   compareTableValues: (a: unknown, b: unknown) => number

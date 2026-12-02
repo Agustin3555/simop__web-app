@@ -73,12 +73,13 @@ export const buildTextColumnBehavior = (def: TextColumn): ColumnBehavior => {
       )
     },
 
-    writeFormValue: (formValues, accData) => {
-      let value = formValues.get.string(key)
-      if (!value) return
+    writeFormValue: (formValues, accData, clearEmpty = false) => {
+      const value = formValues.get.string(key)?.trim()
 
-      value = value.trim()
-      if (value === '') return
+      if (!value) {
+        if (clearEmpty) accData[key] = null
+        return
+      }
 
       accData[key] = value
     },

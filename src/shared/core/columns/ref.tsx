@@ -92,9 +92,11 @@ export const buildRefColumnBehavior = (def: RefColumn): ColumnBehavior => {
       let ids: undefined | number[] = undefined
 
       if (value) {
-        ids = Array.isArray(value)
-          ? (value as BaseEntity[]).map(({ id }) => id)
-          : [(value as BaseEntity).id]
+        ids = (
+          Array.isArray(value)
+            ? (value as BaseEntity[]).map(item => item?.id)
+            : [(value as BaseEntity).id]
+        ).filter(id => id != null)
       }
 
       return (
@@ -112,11 +114,17 @@ export const buildRefColumnBehavior = (def: RefColumn): ColumnBehavior => {
       )
     },
 
-    writeFormValue: (formValues, accData) => {
+    writeFormValue: (formValues, accData, clearEmpty = false) => {
       const value = formValues.get.string(verboseKey)
-      if (!value || value === '') return
 
-      const ids = (JSON.parse(value) as string[]).map(Number)
+      const ids = value
+        ? (JSON.parse(value) as string[]).map(Number).filter(Number.isFinite)
+        : []
+
+      if (!ids.length) {
+        if (clearEmpty) accData[verboseKey] = isMultiple ? [] : null
+        return
+      }
 
       accData[verboseKey] = isMultiple ? ids : ids[0]
     },

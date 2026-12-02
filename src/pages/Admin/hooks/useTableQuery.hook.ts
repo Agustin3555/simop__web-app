@@ -56,6 +56,8 @@ export const useTableQuery = () => {
       prev?.map(item => (item.id === id ? updatedItem : item)),
     )
 
+    await queryClient.invalidateQueries({ queryKey: [key, 'edit'] })
+
     toasting('success', 'Cambios aplicados con éxito')
   }
 
@@ -70,6 +72,8 @@ export const useTableQuery = () => {
           : item,
       ),
     )
+
+    await queryClient.invalidateQueries({ queryKey: [key, 'edit'] })
 
     const pluralLetter = ids.length === 1 ? '' : 's'
 

@@ -106,9 +106,13 @@ export const buildDatetimeColumnBehavior = (
       )
     },
 
-    writeFormValue: (formValues, accData) => {
+    writeFormValue: (formValues, accData, clearEmpty = false) => {
       const value = formValues.get.string(key)
-      if (!value) return
+
+      if (!value) {
+        if (clearEmpty) accData[key] = null
+        return
+      }
 
       accData[key] = value + (withTime ? ':00Z' : 'T00:00:00Z')
     },

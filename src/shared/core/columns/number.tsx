@@ -122,12 +122,15 @@ export const buildNumberColumnBehavior = (
       )
     },
 
-    writeFormValue: (formValues, accData) => {
+    writeFormValue: (formValues, accData, clearEmpty = false) => {
       const value = isBig
         ? formValues.get.string(key)
         : formValues.get.number(key)
 
-      if (value === undefined) return
+      if (value === undefined || value === '') {
+        if (clearEmpty) accData[key] = null
+        return
+      }
 
       accData[key] = value
     },
