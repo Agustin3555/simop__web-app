@@ -53,9 +53,16 @@ export const buildBooleanColumnBehavior = (
       column: { size },
     },
 
-    getFormField: (value, isEditMode = false) => {
+    getFormField: (value, config = {}) => {
+      const {
+        showLabel = true,
+        minimal = false,
+        editMode = false,
+        mix = false,
+      } = config
+
       return (
-        <Field {...{ title }} hideTitle={isEditMode}>
+        <Field {...{ title, showLabel, mix }}>
           {allowNull ? (
             <Combobox
               name={key}
@@ -63,12 +70,11 @@ export const buildBooleanColumnBehavior = (
               defaultSelected={
                 typeof value === 'boolean' ? [String(value)] : undefined
               }
-              required={!isEditMode && isRequired}
+              required={!editMode && isRequired}
             />
           ) : (
             <Checkbox
-              minimal={isEditMode}
-              {...{ falseText, trueText }}
+              {...{ minimal, falseText, trueText }}
               htmlAttrs={{
                 name: key,
                 defaultChecked: typeof value === 'boolean' ? value : undefined,

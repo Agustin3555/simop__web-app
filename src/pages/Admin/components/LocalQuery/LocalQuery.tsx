@@ -123,7 +123,7 @@ const LocalQueryBody = () => {
   )
 }
 
-const LocalQuery = () => {
+export const LocalQuery = () => {
   // TODO: se puede optimizar
 
   const selectedId = useConfigs(s => s.selectedId)
@@ -135,5 +135,3 @@ const LocalQuery = () => {
 
   return <LocalQueryBody key={selectedId} />
 }
-
-export default LocalQuery

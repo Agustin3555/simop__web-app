@@ -1,0 +1,62 @@
+.cmp-explanation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pal-size-m);
+  padding: var(--pal-size-m);
+  max-width: 40rem;
+
+  font-size: var(--pal-size-font-xs);
+
+  .mix-indicator {
+    display: inline-block;
+    align-content: center;
+    padding-inline: var(--ui-padding-inline);
+    height: var(--ui-height);
+
+    font-size: var(--ui-font-size);
+    line-height: 0;
+    text-transform: uppercase;
+
+    border-radius: var(--ui-border-radius);
+    color: var(--pal-color-b-800);
+    background-color: var(--pal-color-b-100);
+  }
+
+  > .card {
+    display: flex;
+    align-items: center;
+    border-width: var(--line-thickness);
+    border-style: solid;
+    border-color: var(--pal-color-a-100);
+
+    border-radius: var(--pal-size-xs);
+    overflow: hidden;
+
+    > img {
+      flex-shrink: 0;
+
+      width: 12rem;
+
+      mask-image: linear-gradient(to left, transparent, #fff 37.5%);
+    }
+
+    > .content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--pal-size-m);
+      padding: var(--pal-size-m);
+      padding-left: var(--pal-size-xs);
+
+      > h2 {
+        font-size: var(--pal-size-font-s);
+        font-weight: 800;
+
+        color: var(--pal-color-a-500);
+
+        &.multiple {
+          color: var(--pal-color-b-600);
+        }
+      }
+    }
+  }
+}

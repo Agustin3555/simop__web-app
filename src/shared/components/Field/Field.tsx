@@ -8,23 +8,26 @@ type RenderType = 'label' | 'fieldset' | 'div'
 interface FieldProps {
   title: string
   render?: RenderType
-  hideTitle?: boolean
+  showLabel?: boolean
+  mix?: boolean
   children: ReactNode
 }
 
 export const Field = ({
   title,
   render = 'label',
-  hideTitle = false,
+  showLabel = true,
+  mix = false,
   children,
 }: FieldProps) => {
   const content = useMemo(() => {
-    const titleClassName = clsx('title', { visuallyHidden: hideTitle })
+    const titleClassName = clsx('title', { visuallyHidden: !showLabel })
 
     const titleContent = (
       <>
         <div className="text">{title}</div>
         <Icon iconClass="fa-solid fa-asterisk" />
+        {mix && <div className="mix-indicator ui-xs">Varios</div>}
       </>
     )
 
@@ -50,7 +53,7 @@ export const Field = ({
     }
 
     return renderMatch[render]
-  }, [children, hideTitle, render, title])
+  }, [showLabel, title, mix, children, render])
 
   return <div className="cmp-field">{content}</div>
 }

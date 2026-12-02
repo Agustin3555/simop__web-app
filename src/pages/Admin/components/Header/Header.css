@@ -16,7 +16,5 @@
   > div {
     display: flex;
     gap: var(--pal-size-xs);
-
-    color: var(--pal-color-a-600);
   }
 }

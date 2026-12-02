@@ -82,18 +82,25 @@ export const buildDatetimeColumnBehavior = (
       column: { size },
     },
 
-    getFormField: (value, isEditMode = false) => {
+    getFormField: (value, config = {}) => {
+      const {
+        showLabel = true,
+        minimal = false,
+        editMode = false,
+        mix = false,
+      } = config
+
       return (
-        <Field {...{ title }} hideTitle={isEditMode}>
+        <Field {...{ title, showLabel, mix }}>
           <Input
-            minimal={isEditMode}
             htmlAttrs={{
               name: key,
               type: withTime ? 'datetime-local' : 'date',
               min: withTime ? '1900-01-01T00:00' : '1900-01-01',
-              ...(!isEditMode && { required: isRequired }),
+              ...(!editMode && { required: isRequired }),
               defaultValue: getInputValue(value, withTime),
             }}
+            {...{ minimal }}
           />
         </Field>
       )

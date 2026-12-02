@@ -5,7 +5,7 @@ import { useTableDef } from '../../hooks/useTableDef.hook'
 import { useTableQuery } from '../../hooks/useTableQuery.hook'
 import Form from '../Form/Form'
 
-const LocalAdd = () => {
+export const LocalAdd = () => {
   const {
     tableDef: { key, mutationColumns, mutationColumnGroups },
     columns,
@@ -35,14 +35,10 @@ const LocalAdd = () => {
             .writeFormValue(formValues, createData),
         )
 
-        // console.log(createData)
-
         await createItem(createData)
 
         await setSuccess()
       } catch (error) {
-        // console.log(error)
-
         await setError()
       }
     },
@@ -50,14 +46,7 @@ const LocalAdd = () => {
 
   return (
     <div className="cmp-local-add">
-      <Form
-        tableKey={key}
-        enableReset
-        {...submitActionResult}
-        {...{ fieldGroups }}
-      />
+      <Form enableReset {...submitActionResult} {...{ fieldGroups }} />
     </div>
   )
 }
-
-export default LocalAdd

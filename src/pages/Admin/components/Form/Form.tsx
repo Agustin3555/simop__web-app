@@ -1,13 +1,14 @@
 import './Form.css'
 import { ReactNode, useEffect, useState } from 'react'
-import { Section } from '@/shared/components/Section/Section'
 import { useSubmitAction } from '@/hooks'
 import { Toggle } from '@/components'
-import { TableKey } from '../../constants/metaModelKey.const'
-import { Button } from '@/shared/components/Button/Button'
+import { Section } from '@/shared/components/Section/Section'
+import { Button, ButtonProps } from '@/shared/components/Button/Button'
 
-interface FormProps extends ReturnType<typeof useSubmitAction> {
-  tableKey: TableKey
+interface FormProps
+  extends
+    ReturnType<typeof useSubmitAction>,
+    Pick<ButtonProps, 'holdToConfirm'> {
   fieldGroups?: {
     title?: string
     fields: ReactNode[]
@@ -16,11 +17,11 @@ interface FormProps extends ReturnType<typeof useSubmitAction> {
 }
 
 const Form = ({
-  tableKey,
   actionState,
   handleSubmit,
   fieldGroups,
   enableReset = false,
+  holdToConfirm,
 }: FormProps) => {
   const [resetOnSuccess, setResetOnSuccess] = useState(true)
   const [resetKey, setResetKey] = useState(0)
@@ -56,7 +57,7 @@ const Form = ({
             text="Confirmar"
             iconClass="fa-solid fa-check"
             submit
-            {...{ actionState }}
+            {...{ holdToConfirm, actionState }}
           />
         </footer>
       </form>

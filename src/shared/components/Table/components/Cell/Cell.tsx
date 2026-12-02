@@ -45,7 +45,7 @@ export const Cell = ({
     <div className="cmp-cell" style={{ width: `var(--col-${key}-size)` }}>
       {updater && editMode && !isHidden ? (
         <form onSubmit={handleSubmit}>
-          {getFormField(value, true)}
+          {getFormField(value, { showLabel: false, editMode: true })}
           <Button
             iconClass="fa-solid fa-check"
             size="s"

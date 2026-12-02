@@ -68,7 +68,7 @@ export const FilterMenu = ({
         />
       )}
     >
-      <Field title="Valores" render="fieldset" hideTitle>
+      <Field title="Valores" render="fieldset" showLabel>
         <OptionGroup inputType="radio" size="s" {...{ options }} />
       </Field>
       {customFilter}

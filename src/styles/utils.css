@@ -30,7 +30,7 @@
 
 .ui-xs {
   --ui-gap: var(--pal-size-2xs);
-  --ui-padding-inline: var(--pal-size-xs);
+  --ui-padding-inline: 0.375rem;
   --ui-height: 1.25rem;
   --ui-font-size: var(--pal-size-font-2xs);
   --ui-icon-size: var(--pal-size-font-2xs);

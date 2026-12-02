@@ -12,7 +12,7 @@ import { Input } from '@/shared/components/Input/Input'
 
 const STATIC_SELECTED = ['id']
 
-const LocalConfig = () => {
+export const LocalConfig = () => {
   const [creating, setCreating] = useState(false)
   const toasting = useAppStore(s => s.toasting)
   const add = useConfigs(s => s.add)
@@ -102,5 +102,3 @@ const LocalConfig = () => {
     </div>
   )
 }
-
-export default LocalConfig

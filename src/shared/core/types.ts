@@ -65,7 +65,15 @@ export type ColumnBehavior = {
     column: { size: number }
   }
 
-  getFormField: (value?: unknown, isEditMode?: boolean) => ReactNode
+  getFormField: (
+    value?: unknown,
+    config?: {
+      showLabel?: boolean
+      minimal?: boolean
+      editMode?: boolean
+      mix?: boolean
+    },
+  ) => ReactNode
 
   writeFormValue: (
     formValues: FormValues,

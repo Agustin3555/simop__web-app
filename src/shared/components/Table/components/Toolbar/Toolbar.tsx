@@ -141,7 +141,7 @@ export const Toolbar = ({
             />
           )}
         >
-          <Field title="Valores" render="fieldset" hideTitle>
+          <Field title="Valores" render="fieldset" showLabel>
             <OptionGroup
               name="selectionType"
               inputType="radio"

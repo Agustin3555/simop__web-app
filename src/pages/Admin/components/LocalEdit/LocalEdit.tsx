@@ -1,153 +1,203 @@
 import './LocalEdit.css'
-import {
-  FormEventHandler,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react'
-import { useAppStore } from '@/store/config'
-import { useMutationActionState } from '@/hooks'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, Loader } from '@/components'
-import { FallbackBanner, Form } from '..'
-import { LooseEntity } from '@/models/config'
-import { buildConfigKey } from '../../helpers'
-import { useConfigModule } from '../../hooks/useConfigModule.hook'
-import { useLocalView } from '../../hooks/useLocalView.hook'
+import { useMemo } from 'react'
+import { useSubmitAction } from '@/hooks'
 import { useTableDef } from '../../hooks/useTableDef.hook'
-import { useTable } from '../../hooks/useTable.hook'
+import { useTable } from '@/shared/components/Table/contexts/Table/useTable.hook'
+import { useTableQuery } from '../../hooks/useTableQuery.hook'
+import { useQuery } from '@tanstack/react-query'
+import { Icon, Loader } from '@/components'
+import Form from '../Form/Form'
+import { Explanation } from './components'
+import { ColumnDef } from '@/shared/core/types'
+import { clsx } from '@/helpers'
 
-interface LocalEditBodyProps {
-  editId: number
-}
+const areFieldValuesEqual = (a: unknown, b: unknown): boolean => {
+  if (Object.is(a, b)) return true
 
-const LocalEditBody = ({ editId }: LocalEditBodyProps) => {
-  const { key, title, service, anchorField, editProps } = useTableDef()
-  const { groups } = editProps
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false
 
-  const toasting = useAppStore(s => s.toasting)
-  const { selectedConfig } = useConfigModule()
-  const { deselectRows } = useTable().states
-  const queryClient = useQueryClient()
-
-  const { data: selectedEntity } = useQuery({
-    queryKey: [key, 'one', editId],
-    queryFn: () => service.getOne(editId),
-  })
-
-  const fieldGroups = useMemo(() => {
-    if (!selectedEntity) return
-
-    return groups.map(({ props, ...rest }) => ({
-      fields: props.map(({ key, getFormField }) =>
-        getFormField(selectedEntity![key], true),
-      ),
-      ...rest,
-    }))
-  }, [selectedEntity])
-
-  const mutationFn = useCallback(
-    async (form: HTMLFormElement) => {
-      const formData = new FormData(form)
-
-      const updateData: Record<string, unknown> = {}
-
-      groups.forEach(({ props }) =>
-        Object.values(props).forEach(
-          ({ key, verboseKey, getFormFieldValue }) => {
-            const value = getFormFieldValue(formData, form, true)
-
-            if (value !== undefined) updateData[verboseKey || key] = value
-          },
-        ),
+    const remaining = [...b]
+    return a.every(value => {
+      const index = remaining.findIndex(other =>
+        areFieldValuesEqual(value, other),
       )
-
-      const editEntity = await service.updateOne(editId, updateData)
-
-      queryClient.setQueryData<LooseEntity[]>(
-        buildConfigKey(key, selectedConfig),
-        oldData => {
-          if (!oldData) return
-
-          const index = oldData.findIndex(item => item.id === editId)
-          if (index === -1) return
-
-          const newData = [...oldData]
-          newData[index] = editEntity
-          return newData
-        },
-      )
-    },
-    [editId],
-  )
-
-  const onSuccess = useCallback(() => {
-    toasting('success', 'Cambios aplicados con éxito')
-    deselectRows()
-
-    queryClient.invalidateQueries({ queryKey: [key, 'one', editId] })
-  }, [editId])
-
-  const { status, isPending, mutate } = useMutation({ mutationFn, onSuccess })
-  const actionState = useMutationActionState({ status, isPending })
-
-  const handleSubmit: FormEventHandler<HTMLFormElement> = e => {
-    e.preventDefault()
-    mutate(e.currentTarget)
+      if (index === -1) return false
+      remaining.splice(index, 1)
+      return true
+    })
   }
 
-  return selectedEntity ? (
-    <>
-      <h2>
-        Editando:
-        <strong className="text">{selectedEntity[anchorField]}</strong>
-      </h2>
-      <Form {...{ actionState, handleSubmit, fieldGroups }} />
-    </>
-  ) : (
-    <FallbackBanner>
-      <Loader />
-      Cargando datos de el/la <strong>{title.singular}</strong>
-    </FallbackBanner>
+  return (
+    typeof a === 'object' &&
+    a !== null &&
+    'id' in a &&
+    typeof b === 'object' &&
+    b !== null &&
+    'id' in b &&
+    Object.is(a.id, b.id)
   )
 }
 
-const LocalEdit = () => {
-  const [editId, setEditId] = useState<number>()
+const getComparableValue = (value: unknown, column: ColumnDef): unknown => {
+  if (column.type === 'ref') {
+    const getId = (ref: unknown) =>
+      typeof ref === 'object' && ref !== null && 'id' in ref ? ref.id : ref
 
-  const { title } = useTableDef()
-  const { localView, setLocalView } = useLocalView()
-  const { selectedRowIds } = useTable().states
+    if (column.isMultiple) {
+      return Array.isArray(value)
+        ? value.map(getId)
+        : value == null
+          ? []
+          : value
+    }
 
-  const selectedId = selectedRowIds.length === 1 ? selectedRowIds[0] : undefined
+    return value == null ? undefined : getId(value)
+  }
 
-  const handleClick = useCallback(() => setLocalView('query'), [])
+  if (column.type === 'datetime' && typeof value === 'string') {
+    if (!column.withTime) return value.slice(0, 10)
 
-  useEffect(() => {
-    if (selectedId === undefined) setEditId(undefined)
-    // Se congela selectedId mientras no se está en 'edit'
-    if (localView === 'edit' && selectedId !== undefined) setEditId(selectedId)
-  }, [localView, selectedId])
+    const timestamp = Date.parse(value)
+    if (Number.isFinite(timestamp)) {
+      return new Date(timestamp).toISOString().slice(0, 16)
+    }
+  }
+
+  if (
+    column.type === 'number' &&
+    (typeof value === 'number' || typeof value === 'string')
+  ) {
+    return String(value)
+  }
+
+  return value
+}
+
+const LocalEditBody = () => {
+  const rowSelection = useTable(s => s.rowSelection)
+  const deselectAllRows = useTable(s => s.deselectAllRows)
+
+  const isMultiple = 1 < rowSelection.length
+
+  const {
+    tableDef: {
+      key,
+      anchorColumnKey,
+      columnDefs,
+      mutationColumns,
+      mutationColumnGroups,
+      services,
+    },
+    columns,
+  } = useTableDef()
+
+  const { data: selectedEntities } = useQuery({
+    queryKey: [key, 'edit', rowSelection],
+    queryFn: async () => await services.getMany(rowSelection.map(Number)),
+  })
+
+  const { updateManyItems } = useTableQuery()
+
+  const fieldGroups = useMemo(() => {
+    if (!selectedEntities) return
+
+    return mutationColumnGroups.map(({ columnKeys, ...rest }) => ({
+      fields: columnKeys.map(columnKey => {
+        const value = selectedEntities[0][columnKey]
+        const mix = selectedEntities.some(
+          e => !areFieldValuesEqual(value, e[columnKey]),
+        )
+
+        return columns
+          .find(c => c.usefulDef.key === columnKey)!
+          .getFormField(mix ? undefined : value, { editMode: true, mix })
+      }),
+      ...rest,
+    }))
+  }, [selectedEntities, mutationColumnGroups, columns])
+
+  const submitActionResult = useSubmitAction(
+    async ({ formValues, setError, setSuccess }) => {
+      try {
+        if (!selectedEntities?.length) return
+
+        const updateData: Record<string, unknown> = {}
+
+        mutationColumns.forEach(columnKey => {
+          const column = columns.find(c => c.usefulDef.key === columnKey)!
+          const columnDef = columnDefs.find(c => c.key === columnKey)!
+          const fieldData: Record<string, unknown> = {}
+          column.writeFormValue(formValues, fieldData)
+
+          Object.entries(fieldData).forEach(([key, value]) => {
+            const newValue = getComparableValue(value, columnDef)
+            if (
+              selectedEntities.some(
+                entity =>
+                  !areFieldValuesEqual(
+                    getComparableValue(entity[columnKey], columnDef),
+                    newValue,
+                  ),
+              )
+            ) {
+              updateData[key] = value
+            }
+          })
+        })
+
+        if (Object.keys(updateData).length > 0) {
+          await updateManyItems(rowSelection.map(Number), updateData)
+        }
+        deselectAllRows()
+
+        await setSuccess()
+      } catch (error) {
+        await setError()
+      }
+    },
+  )
+
+  return selectedEntities ? (
+    <>
+      <header>
+        <div className={clsx('card', { isMultiple })}>
+          {isMultiple && (
+            <div className="alert">
+              <Icon iconClass="fa-solid fa-triangle-exclamation" />
+              <p>
+                <strong>Edición multiple activada</strong>
+                <small>{selectedEntities.length} elementos seleccionados</small>
+              </p>
+            </div>
+          )}
+          <span>Editando:</span>
+          <ol className="ui-s scroll-fade">
+            {selectedEntities.map(entity => (
+              <li key={entity.id}>{entity[anchorColumnKey]}</li>
+            ))}
+          </ol>
+        </div>
+      </header>
+      <Form
+        key={JSON.stringify([key, rowSelection])}
+        enableReset
+        holdToConfirm={isMultiple}
+        {...submitActionResult}
+        {...{ fieldGroups }}
+      />
+    </>
+  ) : (
+    <Loader />
+  )
+}
+
+export const LocalEdit = () => {
+  const rowSelection = useTable(s => s.rowSelection)
 
   return (
     <div className="cmp-local-edit">
-      {editId === undefined ? (
-        <FallbackBanner>
-          Seleccione un/a <strong>{title.singular}</strong> a editar en{' '}
-          <Button
-            text="Consultar"
-            iconClass="fa-solid fa-search"
-            type="secondary"
-            inverted
-            onAction={handleClick}
-          />
-        </FallbackBanner>
-      ) : (
-        <LocalEditBody {...{ editId }} />
-      )}
+      {rowSelection.length ? <LocalEditBody /> : <Explanation />}
     </div>
   )
 }
-
-export default LocalEdit

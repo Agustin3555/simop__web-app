@@ -42,27 +42,31 @@ export const buildTextColumnBehavior = (def: TextColumn): ColumnBehavior => {
       column: { size },
     },
 
-    getFormField: (value, isEditMode = false) => {
+    getFormField: (value, config = {}) => {
+      const {
+        showLabel = true,
+        minimal = false,
+        editMode = false,
+        mix = false,
+      } = config
+
+      const htmlAttrs = {
+        name: key,
+        ...(!editMode && { required: isRequired }),
+        defaultValue: typeof value === 'string' ? value : undefined,
+      }
+
       return (
-        <Field {...{ title }} hideTitle={isEditMode}>
+        <Field {...{ title, showLabel, mix }}>
           {domain === 'longText' ? (
-            <Textarea
-              minimal={isEditMode}
-              htmlAttrs={{
-                name: key,
-                ...(!isEditMode && { required: isRequired }),
-                defaultValue: typeof value === 'string' ? value : undefined,
-              }}
-            />
+            <Textarea htmlAttrs={htmlAttrs} {...{ minimal }} />
           ) : (
             <Input
-              minimal={isEditMode}
               htmlAttrs={{
-                name: key,
+                ...htmlAttrs,
                 ...(domain === 'url' && { type: 'url' }),
-                ...(!isEditMode && { required: isRequired }),
-                defaultValue: typeof value === 'string' ? value : undefined,
               }}
+              {...{ minimal }}
             />
           )}
         </Field>

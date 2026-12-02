@@ -11,6 +11,11 @@ export const createService = <T>(name: string): Service<T> => {
       return res.data
     },
 
+    getMany: async ids => {
+      const res = await publicInstance.post(coll('many'), { ids })
+      return res.data
+    },
+
     getRefs: async ids => {
       const res = await publicInstance.post(coll('refs'), { ids })
       return res.data
@@ -23,6 +28,15 @@ export const createService = <T>(name: string): Service<T> => {
 
     updateOne: async (id, data, fields) => {
       const res = await publicInstance.put(coll(id) + sendFields(fields), data)
+      return res.data
+    },
+
+    updateMany: async (ids, data, fields) => {
+      const payload = { ids, ...data }
+      const res = await publicInstance.put(
+        coll('many') + sendFields(fields),
+        payload,
+      )
       return res.data
     },
 

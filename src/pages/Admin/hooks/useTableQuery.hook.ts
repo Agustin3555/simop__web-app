@@ -59,6 +59,26 @@ export const useTableQuery = () => {
     toasting('success', 'Cambios aplicados con éxito')
   }
 
+  const updateManyItems = async (ids: number[], data: ServiceData) => {
+    const updatedItems = await services.updateMany(ids, data, columnFetch)
+
+    const updatedIds = new Set(ids)
+    queryClient.setQueryData<LooseEntity[]>(queryKey, prev =>
+      prev?.map(item =>
+        updatedIds.has(item.id)
+          ? (updatedItems.find((u: LooseEntity) => u.id === item.id) ?? item)
+          : item,
+      ),
+    )
+
+    const pluralLetter = ids.length === 1 ? '' : 's'
+
+    toasting(
+      'success',
+      `${ids.length} registro${pluralLetter} actualizado${pluralLetter} con éxito`,
+    )
+  }
+
   const deleteManyItems = async (ids: number[]) => {
     await services.deleteMany(ids)
 
@@ -75,5 +95,13 @@ export const useTableQuery = () => {
     )
   }
 
-  return { query, refetch, resetQuery, createItem, updateItem, deleteManyItems }
+  return {
+    query,
+    refetch,
+    resetQuery,
+    createItem,
+    updateItem,
+    updateManyItems,
+    deleteManyItems,
+  }
 }

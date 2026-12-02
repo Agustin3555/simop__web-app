@@ -1,7 +1,8 @@
 import { PanelsDef } from './hooks/usePanels.hook'
-import LocalAdd from '../LocalAdd/LocalAdd'
-import LocalConfig from '../LocalConfig/LocalConfig'
-import LocalQuery from '../LocalQuery/LocalQuery'
+import { LocalAdd } from '../LocalAdd/LocalAdd'
+import { LocalConfig } from '../LocalConfig/LocalConfig'
+import { LocalQuery } from '../LocalQuery/LocalQuery'
+import { LocalEdit } from '../LocalEdit/LocalEdit'
 
 export const DEFAULT_PANELS: PanelsDef = {
   config: {
@@ -18,5 +19,10 @@ export const DEFAULT_PANELS: PanelsDef = {
     text: 'Agregar',
     iconClass: 'fa-solid fa-plus',
     component: <LocalAdd />,
+  },
+  edit: {
+    text: 'Editar',
+    iconClass: 'fa-solid fa-pen',
+    component: <LocalEdit />,
   },
 }

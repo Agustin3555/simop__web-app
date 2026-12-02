@@ -95,21 +95,28 @@ export const buildNumberColumnBehavior = (
       column: { size },
     },
 
-    getFormField: (value, isEditMode = false) => {
+    getFormField: (value, config = {}) => {
+      const {
+        showLabel = true,
+        minimal = false,
+        editMode = false,
+        mix = false,
+      } = config
+
       return (
-        <Field {...{ title }} hideTitle={isEditMode}>
+        <Field {...{ title, showLabel, mix }}>
           <Input
-            minimal={isEditMode}
             htmlAttrs={{
               name: key,
               type: 'number',
               step: isDecimal ? '0.000001' : undefined,
-              ...(!isEditMode && { required: isRequired }),
+              ...(!editMode && { required: isRequired }),
               defaultValue:
                 typeof value === 'string' || typeof value === 'number'
                   ? value
                   : undefined,
             }}
+            {...{ minimal }}
           />
         </Field>
       )

@@ -21,7 +21,7 @@
     aspect-ratio: 1;
     width: 10rem;
 
-    scale: 5;
+    scale: 8;
     rotate: 2turn;
 
     transition:
@@ -45,19 +45,19 @@
 
     &.s {
       --size: var(--pal-size-xs);
-      --bg-color: var(--old-pal-color-a);
+      --bg-color: var(--pal-color-b-500);
       --fall-time: 2s;
     }
 
     &.m {
       --size: var(--pal-size-s);
-      --bg-color: var(--old-pal-color-a-l4);
+      --bg-color: var(--pal-color-a-200);
       --fall-time: 4s;
     }
 
     &.l {
-      --size: var(--pal-size-l);
-      --bg-color: var(--old-pal-color-a-l5);
+      --size: var(--pal-size-xl);
+      --bg-color: var(--pal-color-a-100);
       --fall-time: 8s;
     }
   }
@@ -65,7 +65,7 @@
   > .catalyst {
     --cmp-loader-size: var(--pal-size-m);
     --cmp-icon-size: var(--pal-size-l);
-    --shadow-blur: 8rem;
+    --shadow-blur: 12rem;
 
     position: relative;
 
@@ -75,11 +75,10 @@
     aspect-ratio: 1;
     width: var(--pal-size-3xl);
 
-    color: var(--old-pal-color-a);
-
     border-radius: var(--pill-radius);
-    background-color: var(--old-pal-color-a-l5);
-    box-shadow: 0 0 var(--shadow-blur) var(--old-pal-color-a);
+    color: var(--pal-color-a-500);
+    background-color: var(--pal-color-white);
+    box-shadow: 0 0 var(--shadow-blur) var(--pal-color-a-500);
 
     transition: box-shadow var(--pal-time-s) ease-out;
 
@@ -106,7 +105,7 @@
 
   &:hover:not(.downloading) {
     > .particle-container {
-      scale: 4;
+      scale: 6;
       rotate: 1.875turn;
 
       > * {

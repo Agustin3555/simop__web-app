@@ -80,7 +80,6 @@ textarea {
   outline: none;
 
   &::placeholder {
-    color: var(--old-pal-color-a-d3);
     opacity: 0.5;
   }
 }

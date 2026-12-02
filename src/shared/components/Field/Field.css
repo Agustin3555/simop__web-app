@@ -28,12 +28,32 @@
         color: var(--pal-color-b-500);
       }
 
+      > .mix-indicator {
+        align-self: flex-end;
+
+        align-content: center;
+        padding-inline: var(--ui-padding-inline);
+        height: var(--ui-height);
+
+        font-size: var(--ui-font-size);
+        line-height: 0;
+        text-transform: uppercase;
+
+        border-radius: var(--ui-border-radius);
+        color: var(--pal-color-b-800);
+        background-color: var(--pal-color-b-100);
+      }
+
       &.visually-hidden {
         position: absolute;
 
         white-space: nowrap;
 
         clip: rect(0, 0, 0, 0);
+      }
+
+      &:has(> .mix-indicator) > .text {
+        flex-grow: 1;
       }
     }
   }

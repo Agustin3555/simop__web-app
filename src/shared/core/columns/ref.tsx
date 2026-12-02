@@ -81,7 +81,14 @@ export const buildRefColumnBehavior = (def: RefColumn): ColumnBehavior => {
       column: { size },
     },
 
-    getFormField: (value, isEditMode = false) => {
+    getFormField: (value, config = {}) => {
+      const {
+        showLabel = true,
+        minimal = false,
+        editMode = false,
+        mix = false,
+      } = config
+
       let ids: undefined | number[] = undefined
 
       if (value) {
@@ -91,14 +98,14 @@ export const buildRefColumnBehavior = (def: RefColumn): ColumnBehavior => {
       }
 
       return (
-        <Field {...{ title }} hideTitle={isEditMode}>
+        <Field {...{ title, showLabel, mix }}>
           <RefsCombobox
             name={verboseKey}
-            {...(isEditMode && {
+            {...(editMode && {
               defaultSelected: getSelectedRefIds(ids?.map(String)),
             })}
             multiple={isMultiple}
-            required={isRequired}
+            {...(!editMode && { required: isRequired })}
             {...{ refTableDef }}
           />
         </Field>
