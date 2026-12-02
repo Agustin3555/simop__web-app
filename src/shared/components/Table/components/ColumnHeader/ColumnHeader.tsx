@@ -15,30 +15,58 @@ interface ColumnHeaderProps {
   hidden?: boolean
 }
 
-export const ColumnHeader = ({
+// Las columnas ocultas no deben registrarse como ordenables: alteran los índices.
+export const ColumnHeader = (props: ColumnHeaderProps) =>
+  props.hidden ? (
+    <ColumnHeaderView {...props} />
+  ) : (
+    <SortableColumnHeader {...props} />
+  )
+
+const SortableColumnHeader = (props: ColumnHeaderProps) => {
+  const gripAreaRef = useRef<HTMLDivElement>(null)
+
+  const { ref, isDragging } = useSortable({
+    id: props.propBuilders.usefulDef.key,
+    index: props.index ?? 0,
+    handle: gripAreaRef,
+  })
+
+  return (
+    <ColumnHeaderView
+      {...props}
+      gripAreaRef={gripAreaRef}
+      sortableRef={ref}
+      isDragging={isDragging}
+    />
+  )
+}
+
+interface ColumnHeaderViewProps extends ColumnHeaderProps {
+  gripAreaRef?: React.RefObject<HTMLDivElement | null>
+  sortableRef?: (element: Element | null) => void
+  isDragging?: boolean
+}
+
+const ColumnHeaderView = ({
   propBuilders,
-  index,
   control = true,
   hidden = false,
-}: ColumnHeaderProps) => {
+  gripAreaRef,
+  sortableRef,
+  isDragging = false,
+}: ColumnHeaderViewProps) => {
   const {
     usefulDef: { key, title },
   } = propBuilders
 
   const setColumnVisibility = useTable(s => s.setColumnVisibility)
-  const gripAreaRef = useRef<HTMLDivElement>(null)
-
-  const { ref, isDragging } = useSortable({
-    id: key,
-    index: index ?? 0,
-    handle: gripAreaRef,
-  })
 
   return (
     <div
       className={clsx('cmp-column-header', { hidden, isDragging })}
       style={hidden ? undefined : { width: `var(--col-${key}-size)` }}
-      ref={control ? ref : undefined}
+      ref={control ? sortableRef : undefined}
     >
       {control && (
         <div className="header">
