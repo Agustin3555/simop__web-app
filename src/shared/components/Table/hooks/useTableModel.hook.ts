@@ -220,8 +220,11 @@ export const useTableModel = (data: Row[], rowKey: ColumnKey) => {
       columnFilters.every(({ columnKey, filters }) => {
         const value = getRowValue(row, columnKey)
 
-        if (filters.valueState === 'null') return value == null
-        if (filters.valueState === 'value' && value == null) return false
+        const isEmpty =
+          value == null || (Array.isArray(value) && value.length === 0)
+
+        if (filters.valueState === 'null') return isEmpty
+        if (filters.valueState === 'value' && isEmpty) return false
 
         const propBuilder = columnsByKey.get(columnKey)
 
