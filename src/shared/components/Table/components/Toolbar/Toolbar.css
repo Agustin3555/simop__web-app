@@ -62,22 +62,4 @@
       color: var(--pal-color-a-500);
     }
   }
-
-  > .right {
-    > .cmp-dropdown > .dropdown {
-      --padding: var(--pal-size-2xs);
-
-      flex-direction: column;
-      gap: var(--pal-size-s);
-      padding: var(--padding);
-
-      border-radius: calc(var(--pal-size-2xs) + var(--padding));
-
-      > .actions {
-        display: flex;
-        flex-direction: column;
-        gap: var(--pal-size-2xs);
-      }
-    }
-  }
 }

@@ -1,0 +1,18 @@
+.cmp-report-modal {
+  > dialog > .content {
+    --cmp-modal-max-width: max-content;
+
+    > form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--pal-size-s);
+      padding: var(--pal-size-l);
+
+      > .cmp-button {
+        --cmp-button-color-target: var(--pal-color-a-500);
+
+        color: var(--pal-color-white);
+      }
+    }
+  }
+}

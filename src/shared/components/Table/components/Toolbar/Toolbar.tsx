@@ -3,16 +3,10 @@ import { useTable } from '../../contexts/Table/useTable.hook'
 import { Dispatch, SetStateAction } from 'react'
 import { Icon, Toggle } from '@/components'
 import { ToggleProps } from '@/components/Toggle/Toggle'
-import { ReportModal } from './components'
 import { ColumnBehavior } from '@/shared/core/types'
 import { CalcResults } from '../../hooks/useTableModel.hook'
-import { Dropdown } from '@/shared/components/Dropdown/Dropdown'
 import { Button } from '@/shared/components/Button/Button'
-import {
-  Option,
-  OptionGroup,
-} from '@/shared/components/OptionGroup/OptionGroup'
-import { Field } from '@/shared/components/Field/Field'
+import { ExportDropdown } from './components'
 
 export type ToggleKey = 'columnControl' | 'stickHeader' | 'stickFooter'
 export type TogglesState = Record<ToggleKey, boolean>
@@ -62,23 +56,6 @@ export const Toolbar = ({
   const handleToggleChange = (key: ToggleKey) => () => {
     setToggles(prev => ({ ...prev, [key]: !toggles[key] }))
   }
-
-  const options: Option[] = [
-    {
-      label: `En vista (${renderedRows.length})`,
-      inputHtmlAttrs: {
-        // checked: valueState === undefined,
-        // onChange: () => setColumnFilter(key, { valueState: undefined }),
-      },
-    },
-    {
-      label: `Seleccionados (${selectedRows.length})`,
-      inputHtmlAttrs: {
-        // checked: valueState === 'value',
-        // onChange: () => setColumnFilter(key, { valueState: 'value' }),
-      },
-    },
-  ]
 
   return (
     <div className="cmp-toolbar">
@@ -130,51 +107,15 @@ export const Toolbar = ({
         </div>
       </div>
       <div className="right">
-        <Dropdown
-          opener={attrs => (
-            <Button
-              text="Exportar"
-              iconClass="fa-solid fa-file-arrow-down"
-              size="s"
-              border
-              htmlAttrs={attrs}
-            />
-          )}
-        >
-          <Field title="Valores" render="fieldset" showLabel>
-            <OptionGroup
-              name="selectionType"
-              inputType="radio"
-              size="s"
-              {...{ options }}
-            />
-          </Field>
-          <div className="actions">
-            <ReportModal
-              {...{
-                renderedColumns,
-                renderedRows,
-                selectedRows,
-                renderedCalcResults,
-                selectedCalcResults,
-              }}
-            />
-            <Button
-              text="Excel"
-              title="Descargar .xlsx"
-              iconClass="fa-regular fa-file-excel"
-              border
-              bodyStretch
-            />
-            <Button
-              text="Para IA"
-              title="Copiar formato TOON"
-              iconClass="fa-regular fa-copy"
-              border
-              bodyStretch
-            />
-          </div>
-        </Dropdown>
+        <ExportDropdown
+          {...{
+            renderedColumns,
+            renderedRows,
+            selectedRows,
+            renderedCalcResults,
+            selectedCalcResults,
+          }}
+        />
       </div>
     </div>
   )
