@@ -160,26 +160,26 @@ export const buildDatetimeColumnBehavior = (
 
       return (
         <>
-          <label>
-            <span>Desde</span>
-            <input
-              type={withTime ? 'datetime-local' : 'date'}
-              value={range.min}
-              onChange={({ currentTarget: { value } }) =>
-                updateRange('min', value)
-              }
+          <Field title="Desde">
+            <Input
+              htmlAttrs={{
+                type: withTime ? 'datetime-local' : 'date',
+                value: range.min,
+                onChange: ({ currentTarget: { value } }) =>
+                  updateRange('min', value),
+              }}
             />
-          </label>
-          <label>
-            <span>Hasta</span>
-            <input
-              type={withTime ? 'datetime-local' : 'date'}
-              value={range.max}
-              onChange={({ currentTarget: { value } }) =>
-                updateRange('max', value)
-              }
+          </Field>
+          <Field title="Hasta">
+            <Input
+              htmlAttrs={{
+                type: withTime ? 'datetime-local' : 'date',
+                value: range.max,
+                onChange: ({ currentTarget: { value } }) =>
+                  updateRange('max', value),
+              }}
             />
-          </label>
+          </Field>
         </>
       )
     },

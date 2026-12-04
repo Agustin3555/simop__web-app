@@ -1,9 +1,19 @@
 .cmp-filter-menu {
-  --cmp-dropdown-max-width: 20rem;
+  --cmp-dropdown-max-width: 18rem;
 
   > .dropdown {
     flex-direction: column;
-    gap: var(--pal-size-xs);
-    padding: var(--pal-size-2xs);
+
+    > .cmp-field > * {
+      border-bottom: var(--line-thickness) solid var(--pal-color-a-100);
+      padding: var(--pal-size-xs);
+    }
+
+    > .fields {
+      display: flex;
+      flex-direction: column;
+      gap: var(--pal-size-2xs);
+      padding: var(--pal-size-xs);
+    }
   }
 }

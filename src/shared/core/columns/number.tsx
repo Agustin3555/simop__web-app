@@ -182,46 +182,48 @@ export const buildNumberColumnBehavior = (
 
       return (
         <>
-          <label>
-            <span>Búsqueda exacta</span>
-            {/* TODO: agregar icono 'bullseye' */}
-            <input
-              type="number"
-              step={isDecimal ? '0.000001' : '1'}
-              placeholder="Buscar..."
-              value={range.exact}
-              onChange={({ currentTarget: { value } }) => {
-                updateRange('exact', value)
+          <Field title="Búsqueda exacta">
+            {/* TODO: icono 'bullseye' */}
+            <Input
+              htmlAttrs={{
+                type: 'number',
+                step: isDecimal ? '0.000001' : '1',
+                placeholder: 'Buscar...',
+                value: range.exact,
+                onChange: ({ currentTarget: { value } }) => {
+                  updateRange('exact', value)
+                },
               }}
             />
-          </label>
-          <div>
-            <label>
-              <span>Desde</span>
-              {/* TODO: agregar icono 'arrows-left-right-to-line' */}
-              <input
-                type="number"
-                step={isDecimal ? '0.000001' : '1'}
-                placeholder="Min..."
-                value={range.min}
-                onChange={({ currentTarget: { value } }) => {
+          </Field>
+          <Field title="Desde">
+            {/* TODO: icono 'arrows-left-right-to-line' */}
+            <Input
+              htmlAttrs={{
+                type: 'number',
+                step: isDecimal ? '0.000001' : '1',
+                placeholder: 'Min...',
+                value: range.min,
+                onChange: ({ currentTarget: { value } }) => {
                   updateRange('min', value)
-                }}
-              />
-            </label>
-            <label>
-              <span>Hasta</span>
-              <input
-                type="number"
-                step={isDecimal ? '0.000001' : '1'}
-                placeholder="Max..."
-                value={range.max}
-                onChange={({ currentTarget: { value } }) => {
+                },
+              }}
+            />
+          </Field>
+          <Field title="Hasta">
+            {/* TODO: icono 'arrows-left-right-to-line' */}
+            <Input
+              htmlAttrs={{
+                type: 'number',
+                step: isDecimal ? '0.000001' : '1',
+                placeholder: 'Max...',
+                value: range.max,
+                onChange: ({ currentTarget: { value } }) => {
                   updateRange('max', value)
-                }}
-              />
-            </label>
-          </div>
+                },
+              }}
+            />
+          </Field>
         </>
       )
     },

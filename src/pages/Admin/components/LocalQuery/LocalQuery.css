@@ -22,7 +22,7 @@
       &.left > .save-config {
         --cmp-button-color-border: var(--pal-color-b-200);
 
-        color: var(--pal-color-b-600);
+        color: var(--pal-color-b-650);
       }
     }
   }

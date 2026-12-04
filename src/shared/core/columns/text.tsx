@@ -108,13 +108,13 @@ export const buildTextColumnBehavior = (def: TextColumn): ColumnBehavior => {
       if (typeof filterValue !== 'string') return
 
       return (
-        <label>
-          <input
-            value={filterValue}
-            placeholder="Buscar..."
-            onChange={({ currentTarget: { value } }) => setFilterValue(value)}
-          />
-        </label>
+        <Input
+          htmlAttrs={{
+            value: filterValue,
+            placeholder: 'Buscar...',
+            onChange: ({ currentTarget: { value } }) => setFilterValue(value),
+          }}
+        />
       )
     },
 

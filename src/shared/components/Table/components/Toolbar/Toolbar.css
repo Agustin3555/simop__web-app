@@ -38,7 +38,7 @@
 
       display: flex;
 
-      color: var(--pal-color-b-800);
+      color: var(--pal-color-b-900);
 
       > .field {
         border-width: var(--line-thickness);

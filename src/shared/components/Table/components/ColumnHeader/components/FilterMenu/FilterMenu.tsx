@@ -71,7 +71,7 @@ export const FilterMenu = ({
       <Field title="Valores" render="fieldset" showLabel={false}>
         <OptionGroup inputType="radio" size="s" {...{ options }} />
       </Field>
-      {customFilter}
+      <div className="fields">{customFilter}</div>
     </Dropdown>
   )
 }
