@@ -15,6 +15,23 @@ export type CalcResults = (
 
 const getRowValue = (row: Row, key: string): unknown => Reflect.get(row, key)
 
+const toTableRow = (
+  row: Row,
+  rowKey: ColumnKey,
+  renderedColumns: TableColumn[],
+) => ({
+  key: String(getRowValue(row, rowKey)),
+  row: renderedColumns.reduce<Record<string, unknown>>(
+    (renderedRow, { usefulDef: { key } }) => {
+      if (Object.prototype.hasOwnProperty.call(row, key)) {
+        Reflect.set(renderedRow, key, getRowValue(row, key))
+      }
+      return renderedRow
+    },
+    { [rowKey]: getRowValue(row, rowKey) },
+  ),
+})
+
 const getCalcResults = (
   rows: TableRow[],
   columns: TableColumn[],
@@ -182,6 +199,25 @@ export const useTableModel = (data: Row[], rowKey: ColumnKey) => {
     [columnOrder, columnVisibility, columns],
   )
 
+  const columnsByKey = useMemo(
+    () =>
+      new Map<ColumnKey, TableColumn>(
+        columns.map(column => [column.usefulDef.key, column]),
+      ),
+    [columns],
+  )
+
+  const sorting = useMemo(
+    () =>
+      [...columnSorting]
+        .sort((a, b) => a.order - b.order)
+        .map(sort => ({
+          ...sort,
+          compare: columnsByKey.get(sort.columnKey)?.compareTableValues,
+        })),
+    [columnSorting, columnsByKey],
+  )
+
   const handleColumnDragEnd = (event: DragEndEvent) => {
     if (event.canceled) return
 
@@ -212,10 +248,6 @@ export const useTableModel = (data: Row[], rowKey: ColumnKey) => {
   }
 
   const renderedRows = useMemo(() => {
-    // Indexa las definiciones para resolver filtros y comparadores en tiempo constante.
-    const columnsByKey = new Map<ColumnKey, TableColumn>(
-      columns.map(column => [column.usefulDef.key, column]),
-    )
     const filteredRows = validation.rows.filter(row =>
       columnFilters.every(({ columnKey, filters }) => {
         const value = getRowValue(row, columnKey)
@@ -235,36 +267,18 @@ export const useTableModel = (data: Row[], rowKey: ColumnKey) => {
       }),
     )
 
-    const sorting = [...columnSorting]
-      .sort((a, b) => a.order - b.order)
-      .map(sort => ({
-        ...sort,
-        compare: columnsByKey.get(sort.columnKey)?.compareTableValues,
-      }))
-
     // No muta las filas originales al ordenar; el orden visual se deriva del estado.
     const sortedRows = sorting.length
       ? [...filteredRows].sort((a, b) => compareRows(a, b, sorting))
       : filteredRows
 
-    return sortedRows.map(row => ({
-      key: String(getRowValue(row, rowKey)),
-      row: renderedColumns.reduce<Record<string, unknown>>(
-        (renderedRow, { usefulDef: { key } }) => {
-          if (Object.prototype.hasOwnProperty.call(row, key)) {
-            Reflect.set(renderedRow, key, getRowValue(row, key))
-          }
-          return renderedRow
-        },
-        { [rowKey]: getRowValue(row, rowKey) },
-      ),
-    }))
+    return sortedRows.map(row => toTableRow(row, rowKey, renderedColumns))
   }, [
     columnFilters,
-    columnSorting,
-    columns,
+    columnsByKey,
     renderedColumns,
     rowKey,
+    sorting,
     validation.rows,
   ])
 
@@ -275,10 +289,13 @@ export const useTableModel = (data: Row[], rowKey: ColumnKey) => {
 
   const selectedRowKeys = useMemo(() => new Set(rowSelection), [rowSelection])
 
-  const selectedRows = useMemo(
-    () => renderedRows.filter(({ key }) => selectedRowKeys.has(key)),
-    [renderedRows, selectedRowKeys],
-  )
+  const selectedRows = useMemo(() => {
+    const rows = validation.rows.filter(row =>
+      selectedRowKeys.has(String(getRowValue(row, rowKey))),
+    )
+    if (sorting.length) rows.sort((a, b) => compareRows(a, b, sorting))
+    return rows.map(row => toTableRow(row, rowKey, renderedColumns))
+  }, [renderedColumns, rowKey, selectedRowKeys, sorting, validation.rows])
 
   const columnSizeVars = useMemo(() => {
     const widthsByKey = new Map<ColumnKey, number>(
