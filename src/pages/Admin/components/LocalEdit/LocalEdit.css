@@ -86,7 +86,7 @@
     }
   }
 
-  &:has(> .cmp-loader, > .cmp-explanation) {
+  &:has(> .cmp-loader, > .cmp-explanation, > .alert) {
     align-items: center;
     justify-content: center;
   }

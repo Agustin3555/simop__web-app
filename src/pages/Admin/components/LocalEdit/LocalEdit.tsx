@@ -3,7 +3,10 @@ import { useMemo } from 'react'
 import { useSubmitAction } from '@/hooks'
 import { useTableDef } from '../../hooks/useTableDef.hook'
 import { useTable } from '@/shared/components/Table/contexts/Table/useTable.hook'
-import { useTableQuery } from '../../hooks/useTableQuery.hook'
+import {
+  getEditQueryKey,
+  useTableQuery,
+} from '../../hooks/useTableQuery.hook'
 import { useQuery } from '@tanstack/react-query'
 import { Icon, Loader } from '@/components'
 import Form from '../Form/Form'
@@ -95,7 +98,7 @@ const LocalEditBody = () => {
   } = useTableDef()
 
   const { data: selectedEntities } = useQuery({
-    queryKey: [key, 'edit', rowSelection],
+    queryKey: getEditQueryKey(key, rowSelection),
     queryFn: async () => await services.getMany(rowSelection.map(Number)),
   })
 
@@ -206,6 +209,9 @@ export const LocalEdit = () => {
 
   return (
     <div className="cmp-local-edit">
+      {/* <div className="alert text">
+        En mantenimiento, disculpe las molestias 🙏🏻
+      </div> */}
       {rowSelection.length ? <LocalEditBody /> : <Explanation />}
     </div>
   )

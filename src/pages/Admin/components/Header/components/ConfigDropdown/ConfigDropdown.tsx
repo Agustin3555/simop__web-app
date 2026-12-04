@@ -55,6 +55,7 @@ export const ConfigDropdown = () => {
             text="Sincronizar"
             iconClass="fa-solid fa-database"
             holdToConfirm
+            border
             {...syncAction}
           />
         )}

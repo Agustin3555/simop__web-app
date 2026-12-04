@@ -11,7 +11,6 @@ import { TABLE_DEFS } from '@/pages/Admin/constants/metaModelDefinitions.const'
 import { RefsCombobox } from '@/shared/components'
 import { z } from 'zod'
 import { StyleSheet, Text } from '@react-pdf/renderer'
-import { BaseEntity } from '@/infra/http/entity.types'
 import { Field } from '@/shared/components/Field/Field'
 
 const getEntities = (value: unknown): LooseEntity[] => {
@@ -36,6 +35,17 @@ const getEntityLabel = (
   return typeof label === 'string' || typeof label === 'number'
     ? String(label)
     : String(entity.id ?? '')
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
+
+const getReferenceId = (value: unknown, refKey: string): unknown => {
+  if (!isRecord(value)) return value
+  if ('id' in value) return value.id
+
+  const nestedRef = value[refKey]
+  return isRecord(nestedRef) && 'id' in nestedRef ? nestedRef.id : undefined
 }
 
 const refFilterSchema = z.array(z.string())
@@ -89,22 +99,27 @@ export const buildRefColumnBehavior = (def: RefColumn): ColumnBehavior => {
         mix = false,
       } = config
 
-      let ids: undefined | number[] = undefined
+      const refs = Array.isArray(value)
+        ? value
+        : value == null
+          ? []
+          : [value]
+      const ids = refs.flatMap(ref => {
+        const id = getReferenceId(ref, refTableDef.key)
 
-      if (value) {
-        ids = (
-          Array.isArray(value)
-            ? (value as BaseEntity[]).map(item => item?.id)
-            : [(value as BaseEntity).id]
-        ).filter(id => id != null)
-      }
+        return typeof id === 'number' && Number.isFinite(id)
+          ? [String(id)]
+          : typeof id === 'string' && id.trim()
+            ? [id]
+            : []
+      })
 
       return (
         <Field {...{ title, showLabel, mix }}>
           <RefsCombobox
             name={verboseKey}
             {...(editMode && {
-              defaultSelected: getSelectedRefIds(ids?.map(String)),
+              defaultSelected: getSelectedRefIds(ids),
             })}
             multiple={isMultiple}
             {...(!editMode && { required: isRequired })}

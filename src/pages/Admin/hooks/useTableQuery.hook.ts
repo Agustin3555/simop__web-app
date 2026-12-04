@@ -7,6 +7,14 @@ import { ServiceData } from '@/infra/http/service.type'
 
 // TODO: que si dado el TableDef de Obra, pueda identificar los retornos
 
+export const getEditQueryKey = (
+  key: string,
+  rowSelection?: readonly string[],
+) =>
+  rowSelection === undefined
+    ? ([key, 'edit'] as const)
+    : ([key, 'edit', rowSelection] as const)
+
 export const useTableQuery = () => {
   const toasting = useAppStore(s => s.toasting)
   const getSelectedConfig = useConfigs(s => s.getSelectedConfig)
@@ -56,7 +64,10 @@ export const useTableQuery = () => {
       prev?.map(item => (item.id === id ? updatedItem : item)),
     )
 
-    await queryClient.invalidateQueries({ queryKey: [key, 'edit'] })
+    await queryClient.invalidateQueries({
+      queryKey: getEditQueryKey(key),
+      exact: false,
+    })
 
     toasting('success', 'Cambios aplicados con éxito')
   }
@@ -73,7 +84,10 @@ export const useTableQuery = () => {
       ),
     )
 
-    await queryClient.invalidateQueries({ queryKey: [key, 'edit'] })
+    await queryClient.invalidateQueries({
+      queryKey: getEditQueryKey(key),
+      exact: false,
+    })
 
     const pluralLetter = ids.length === 1 ? '' : 's'
 

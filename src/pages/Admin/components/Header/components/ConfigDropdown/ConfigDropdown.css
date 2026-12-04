@@ -3,5 +3,13 @@
 
   > .dropdown {
     flex-direction: column;
+
+    .cmp-button {
+      --cmp-button-color-target: var(--pal-color-b-100);
+      --cmp-button-color-progressbar: var(--pal-color-b-500);
+      --cmp-button-color-border: var(--pal-color-b-200);
+
+      color: var(--pal-color-b-900);
+    }
   }
 }
