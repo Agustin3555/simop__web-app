@@ -18,6 +18,12 @@
       display: flex;
       flex-wrap: wrap;
       gap: var(--pal-size-xs);
+
+      &.left > .save-config {
+        --cmp-button-color-border: var(--pal-color-b-200);
+
+        color: var(--pal-color-b-600);
+      }
     }
   }
 

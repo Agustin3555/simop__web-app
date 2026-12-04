@@ -99,7 +99,7 @@ const LocalQueryBody = () => {
               {!isSameStates && (
                 <Button
                   handlingClass="save-config"
-                  text="Guardar configuración"
+                  text="Guardar estado"
                   iconClass={`fa-solid fa-floppy-disk`}
                   size="l"
                   border

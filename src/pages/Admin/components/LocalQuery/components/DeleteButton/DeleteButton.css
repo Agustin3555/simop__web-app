@@ -1,5 +1,5 @@
 .cmp-delete-button {
-  --cmp-button-color-border: var(--pal-color-d-200);
+  --cmp-button-color-border: var(--pal-color-a-150);
 
-  color: var(--pal-color-d-500);
+  color: var(--pal-color-a-500);
 }
