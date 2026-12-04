@@ -1,6 +1,12 @@
 import { useMemo } from 'react'
 import { useTable } from '../contexts/Table/useTable.hook'
 import type { ColumnKey, RowKey } from '../contexts/Table/table.store'
+import {
+  compareRows,
+  getRowValue,
+  toTableRow,
+  useRenderedRows,
+} from './useRenderedRows.hook'
 import type { ColumnBehavior } from '@/shared/core/types'
 import type { DragEndEvent } from '@dnd-kit/react'
 import { isSortable } from '@dnd-kit/react/sortable'
@@ -12,25 +18,6 @@ type TableRow = { row: Record<string, unknown> }
 export type CalcResults = (
   { calc: string; label: string; result: unknown } | undefined
 )[]
-
-const getRowValue = (row: Row, key: string): unknown => Reflect.get(row, key)
-
-const toTableRow = (
-  row: Row,
-  rowKey: ColumnKey,
-  renderedColumns: TableColumn[],
-) => ({
-  key: String(getRowValue(row, rowKey)),
-  row: renderedColumns.reduce<Record<string, unknown>>(
-    (renderedRow, { usefulDef: { key } }) => {
-      if (Object.prototype.hasOwnProperty.call(row, key)) {
-        Reflect.set(renderedRow, key, getRowValue(row, key))
-      }
-      return renderedRow
-    },
-    { [rowKey]: getRowValue(row, rowKey) },
-  ),
-})
 
 const getCalcResults = (
   rows: TableRow[],
@@ -155,32 +142,6 @@ const reorderColumnKeys = (
   })
 }
 
-const compareRows = (
-  first: Row,
-  second: Row,
-  sorting: {
-    columnKey: ColumnKey
-    sort: 'asc' | 'desc'
-    compare?: (first: unknown, second: unknown) => number
-  }[],
-) => {
-  // Evalúa los criterios por prioridad; los valores vacíos siempre quedan al final.
-  for (const { columnKey, sort, compare } of sorting) {
-    const firstValue = getRowValue(first, columnKey)
-    const secondValue = getRowValue(second, columnKey)
-
-    if (firstValue == null || secondValue == null) {
-      if (firstValue == null && secondValue == null) continue
-      return firstValue == null ? 1 : -1
-    }
-
-    const comparison = compare?.(firstValue, secondValue) ?? 0
-    if (comparison !== 0) return sort === 'asc' ? comparison : -comparison
-  }
-
-  return 0
-}
-
 export const useTableModel = (data: Row[], rowKey: ColumnKey) => {
   const validation = useMemo(() => validateRows(data, rowKey), [data, rowKey])
 
@@ -247,44 +208,13 @@ export const useTableModel = (data: Row[], rowKey: ColumnKey) => {
     )
   }
 
-  const renderedRows = useMemo(() => {
-    const filteredRows = validation.rows.filter(row =>
-      columnFilters.every(({ columnKey, filters }) => {
-        const value = getRowValue(row, columnKey)
-
-        const isEmpty =
-          value == null || (Array.isArray(value) && value.length === 0)
-
-        if (filters.valueState === 'null') return isEmpty
-        if (filters.valueState === 'value' && isEmpty) return false
-
-        const propBuilder = columnsByKey.get(columnKey)
-
-        return (
-          !propBuilder?.applyTableFilter ||
-          propBuilder.applyTableFilter(value, filters.custom)
-        )
-      }),
-    )
-
-    // No muta las filas originales al ordenar; el orden visual se deriva del estado.
-    const sortedRows = sorting.length
-      ? [...filteredRows].sort((a, b) => compareRows(a, b, sorting))
-      : filteredRows
-
-    return sortedRows.map(row => toTableRow(row, rowKey, renderedColumns))
-  }, [
+  const { renderedRows, filteredRowKeys, isRendering } = useRenderedRows(
+    validation.rows,
+    rowKey,
+    renderedColumns,
     columnFilters,
     columnsByKey,
-    renderedColumns,
-    rowKey,
     sorting,
-    validation.rows,
-  ])
-
-  const filteredRowKeys = useMemo(
-    () => renderedRows.map(({ key }) => key),
-    [renderedRows],
   )
 
   const selectedRowKeys = useMemo(() => new Set(rowSelection), [rowSelection])
@@ -328,6 +258,7 @@ export const useTableModel = (data: Row[], rowKey: ColumnKey) => {
     handleColumnDragEnd,
 
     renderedRows,
+    isRendering,
     selectedRows,
     allRowKeys: validation.keys,
     filteredRowKeys,

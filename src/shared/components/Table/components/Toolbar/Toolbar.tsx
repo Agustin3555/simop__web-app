@@ -38,6 +38,7 @@ export interface ToolbarProps {
   dataLength: number
   editModeState?: [boolean, Dispatch<SetStateAction<boolean>>]
   togglesState: [TogglesState, Dispatch<SetStateAction<TogglesState>>]
+  isRendering: boolean
 }
 
 export const Toolbar = ({
@@ -49,6 +50,7 @@ export const Toolbar = ({
   dataLength,
   editModeState,
   togglesState: [toggles, setToggles],
+  isRendering,
 }: ToolbarProps) => {
   const columnFilters = useTable(s => s.columnFilters)
   const cleanFilters = useTable(s => s.cleanFilters)
@@ -106,7 +108,7 @@ export const Toolbar = ({
           <Icon iconClass="fa-solid fa-cubes-stacked" />
         </div>
       </div>
-      <div className="right">
+      <div className="right" inert={isRendering}>
         <ExportDropdown
           {...{
             renderedColumns,

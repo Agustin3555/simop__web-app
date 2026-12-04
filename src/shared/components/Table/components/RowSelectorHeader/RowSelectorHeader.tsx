@@ -7,11 +7,13 @@ import { Button } from '@/shared/components/Button/Button'
 interface RowSelectorHeaderProps {
   allRowKeys: RowKey[]
   filteredRowKeys: RowKey[]
+  isRendering: boolean
 }
 
 export const RowSelectorHeader = ({
   allRowKeys,
   filteredRowKeys,
+  isRendering,
 }: RowSelectorHeaderProps) => {
   const rowSelection = useTable(s => s.rowSelection)
   const selectAllRows = useTable(s => s.selectAllRows)
@@ -31,7 +33,7 @@ export const RowSelectorHeader = ({
             iconClass="fa-solid fa-ellipsis-vertical"
             size="s"
             border
-            htmlAttrs={attrs}
+            htmlAttrs={{ ...attrs, disabled: isRendering }}
           />
         )}
       >
@@ -42,7 +44,7 @@ export const RowSelectorHeader = ({
               iconClass="fa-solid fa-check-square"
               border
               bodyStretch
-              htmlAttrs={attrs}
+              htmlAttrs={{ ...attrs, disabled: isRendering }}
               onAction={() => selectFilteredRows(filteredRowKeys)}
             />
             <Button

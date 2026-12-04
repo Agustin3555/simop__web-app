@@ -16,6 +16,7 @@
     max-width: 100%;
 
     overflow: auto;
+    content-visibility: auto;
 
     > * {
       width: max-content;
@@ -79,6 +80,10 @@
         &:hover {
           background-color: var(--old-pal-color-a-l5);
         }
+      }
+
+      &.isRendering {
+        opacity: 0.5;
       }
     }
 

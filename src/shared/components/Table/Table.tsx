@@ -57,6 +57,7 @@ export const Table = ({
     handleColumnDragEnd,
 
     renderedRows,
+    isRendering,
     selectedRows,
     allRowKeys,
     filteredRowKeys,
@@ -81,6 +82,7 @@ export const Table = ({
           renderedCalcResults,
           selectedCalcResults,
           togglesState,
+          isRendering,
         }}
       />
       <article className="table" ref={containerRef}>
@@ -89,7 +91,9 @@ export const Table = ({
           onDragEnd={handleColumnDragEnd}
         >
           <header className={clsx({ stick: toggles.stickHeader })}>
-            <RowSelectorHeader {...{ allRowKeys, filteredRowKeys }} />
+            <RowSelectorHeader
+              {...{ allRowKeys, filteredRowKeys, isRendering }}
+            />
             {renderedColumns.map((c, i) => (
               <ColumnHeader
                 key={c.usefulDef.key}
@@ -104,7 +108,11 @@ export const Table = ({
               ))}
           </header>
         </DragDropProvider>
-        <ol className="body">
+        <ol
+          className={clsx('body', { isRendering })}
+          aria-busy={isRendering}
+          inert={isRendering}
+        >
           {visibleRows.map(r => (
             <li className="row" key={r.key}>
               <RowSelectorCell rowKey={r.key} />
@@ -122,7 +130,9 @@ export const Table = ({
         </ol>
         {loadMoreTrigger}
         <footer className={clsx({ stick: toggles.stickFooter })}>
-          <RowSelectorHeader {...{ allRowKeys, filteredRowKeys }} />
+          <RowSelectorHeader
+            {...{ allRowKeys, filteredRowKeys, isRendering }}
+          />
           {renderedColumns.map((c, i) => (
             <ColumnFooter
               key={c.usefulDef.key}
