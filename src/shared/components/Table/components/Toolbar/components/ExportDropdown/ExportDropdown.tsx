@@ -66,9 +66,8 @@ export const ExportDropdown = ({
       opener={attrs => (
         <Button
           text="Exportar"
-          iconClass="fa-solid fa-file-arrow-down"
+          iconClass="fa-solid fa-arrow-right"
           size="s"
-          border
           htmlAttrs={attrs}
         />
       )}
