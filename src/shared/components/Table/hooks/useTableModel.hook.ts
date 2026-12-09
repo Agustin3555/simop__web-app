@@ -234,9 +234,9 @@ export const useTableModel = (data: Row[], rowKey: ColumnKey) => {
 
     // Prioriza el ancho ajustado por el usuario y usa el tamaño definido como respaldo.
     return Object.fromEntries(
-      columns.map(({ usefulDef: { key } }) => [
+      columns.map(({ usefulDef: { key, column } }) => [
         `col-${key}-size`,
-        `calc(${widthsByKey.get(key)} * 1rem)`,
+        `calc(${widthsByKey.get(key) ?? column.size} * 1rem)`,
       ]),
     )
   }, [columnWidths, columns])

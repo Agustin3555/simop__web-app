@@ -57,18 +57,26 @@ export const createTableStore = (init?: TableProps) => {
     columns: [],
 
     loadColumns: columns => {
-      set(({ columnOrder, columnWidths }) => ({
-        columns,
-        ...(columnOrder.length === 0 && {
-          columnOrder: columns.map(c => c.usefulDef.key),
-        }),
-        ...(columnWidths.length === 0 && {
-          columnWidths: columns.map(({ usefulDef: { key, column } }) => ({
-            columnKey: key,
-            points: column.size,
-          })),
-        }),
-      }))
+      set(({ columnOrder, columnWidths }) => {
+        const existingWidthKeys = new Set(
+          columnWidths.map(({ columnKey }) => columnKey),
+        )
+        const missingColumnWidths = columns.flatMap(
+          ({ usefulDef: { key, column } }) => {
+            if (existingWidthKeys.has(key)) return []
+            existingWidthKeys.add(key)
+            return [{ columnKey: key, points: column.size }]
+          },
+        )
+
+        return {
+          columns,
+          ...(columnOrder.length === 0 && {
+            columnOrder: columns.map(c => c.usefulDef.key),
+          }),
+          columnWidths: [...columnWidths, ...missingColumnWidths],
+        }
+      })
     },
 
     columnOrder: init?.columnOrder ?? [],

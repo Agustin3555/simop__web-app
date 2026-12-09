@@ -2,12 +2,11 @@ import './ExportDropdown.css'
 import { useMemo, useState } from 'react'
 import { Dropdown } from '@/shared/components/Dropdown/Dropdown'
 import { Button } from '@/shared/components/Button/Button'
-import { Field } from '@/shared/components/Field/Field'
 import {
   OptionGroup,
   Option,
 } from '@/shared/components/OptionGroup/OptionGroup'
-import { ReportModal } from './components'
+import { ReportModal, ToonButton } from './components'
 import { ColumnBehavior } from '@/shared/core/types'
 import { CalcResults } from '@/shared/components/Table/hooks/useTableModel.hook'
 
@@ -84,13 +83,7 @@ export const ExportDropdown = ({
           border
           bodyStretch
         />
-        <Button
-          text="Para IA"
-          title="Copiar formato TOON"
-          iconClass="fa-regular fa-copy"
-          border
-          bodyStretch
-        />
+        <ToonButton {...{ dataSet, renderedColumns }} />
       </div>
     </Dropdown>
   )
