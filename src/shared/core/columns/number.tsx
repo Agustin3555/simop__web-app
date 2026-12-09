@@ -307,7 +307,9 @@ export const buildNumberColumnBehavior = (
         : value
 
       return (
-        <Text style={styles.value}>{[pre, displayValue, sub].join(' ')}</Text>
+        <Text style={styles.value}>
+          {[pre, displayValue, sub].join(' ').trim()}
+        </Text>
       )
     },
   }
