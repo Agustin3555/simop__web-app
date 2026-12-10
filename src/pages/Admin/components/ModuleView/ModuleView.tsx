@@ -1,5 +1,5 @@
 import './ModuleView.css'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useConfigs } from '@/shared/contexts/Configs/useConfigs.hook'
 import { useViews } from '../../hooks/useViews.hook'
 import { PanelsDef, usePanels } from './hooks/usePanels.hook'
@@ -23,8 +23,17 @@ interface ModuleViewContentProps {
 
 const ModuleViewBody = ({ viewKey, extension }: ModuleViewContentProps) => {
   const { isActive } = useViews()
-  const selectedId = useConfigs(s => s.selectedId)
-  const getSelectedConfig = useConfigs(s => s.getSelectedConfig)
+
+  const selectedConfig = useConfigs(s =>
+    s.configs.find(({ id }) => id === s.selectedId)!,
+  )
+
+  const [initialConfig, setInitialConfig] = useState(selectedConfig)
+
+  // Mantiene los cambios de la tabla hasta seleccionar otra configuración.
+  if (initialConfig.id !== selectedConfig.id) {
+    setInitialConfig(selectedConfig)
+  }
 
   const {
     panelsDef,
@@ -35,18 +44,13 @@ const ModuleViewBody = ({ viewKey, extension }: ModuleViewContentProps) => {
     replacePanel,
   } = usePanels(extension)
 
-  const init = useMemo(
-    () => getSelectedConfig().states,
-    [getSelectedConfig, selectedId],
-  )
-
   return (
     <div
       className={clsx('cmp-module-view', viewKey, {
         active: isActive(viewKey),
       })}
     >
-      <TableProvider {...{ init }}>
+      <TableProvider init={initialConfig.states}>
         <GraphScreenshotsProvider>
           {panels.map(key => (
             <Panel

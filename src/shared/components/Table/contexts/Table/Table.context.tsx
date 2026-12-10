@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useEffect, useState } from 'react'
+import { createContext, ReactNode, useMemo } from 'react'
 import { createTableStore, TableProps, TableStore } from './table.store'
 
 export const TableContext = createContext<TableStore | null>(null)
@@ -9,17 +9,7 @@ interface TableProviderProps {
 }
 
 export const TableProvider = ({ init, children }: TableProviderProps) => {
-  const [store] = useState(() => createTableStore(init))
-
-  useEffect(() => {
-    if (!init) return
-
-    store.setState({
-      ...init,
-      columnGraphed: [],
-      rowSelection: [],
-    })
-  }, [init, store])
+  const store = useMemo(() => createTableStore(init), [init])
 
   return <TableContext.Provider value={store}>{children}</TableContext.Provider>
 }

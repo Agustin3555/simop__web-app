@@ -17,15 +17,14 @@ export const getEditQueryKey = (
 
 export const useTableQuery = () => {
   const toasting = useAppStore(s => s.toasting)
-  const getSelectedConfig = useConfigs(s => s.getSelectedConfig)
+
+  const columnFetch = useConfigs(
+    s => s.configs.find(({ id }) => id === s.selectedId)!.states.columnFetch,
+  )
 
   const {
     tableDef: { key, services },
   } = useTableDef()
-
-  const {
-    states: { columnFetch },
-  } = getSelectedConfig()
 
   const queryKey = [key]
 
