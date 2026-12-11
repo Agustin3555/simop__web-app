@@ -142,6 +142,10 @@
   }
 }
 
+@function --responsive-grid-layout(--min-width <length>) {
+  result: repeat(auto-fill, minmax(min(100%, var(--min-width)), 1fr));
+}
+
 @keyframes edge-fade {
   from {
     --l: 0;

@@ -2,7 +2,7 @@
   --cmp-icon-size: var(--pal-size-font-l);
 
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
+  grid-template-columns: --responsive-grid-layout(7rem);
   gap: var(--pal-size-xs);
   max-width: 20rem;
 

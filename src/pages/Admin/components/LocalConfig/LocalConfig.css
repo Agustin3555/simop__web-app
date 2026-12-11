@@ -1,6 +1,6 @@
 .cmp-local-config {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
+  grid-template-columns: --responsive-grid-layout(28rem);
   gap: var(--pal-size-xs);
   padding: var(--pal-size-xs);
 

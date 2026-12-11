@@ -52,13 +52,13 @@
 
   > ul {
     display: grid;
-    row-gap: var(--pal-size-xs);
+    grid-template-columns: --responsive-grid-layout(10rem);
     column-gap: var(--pal-size-m);
+    row-gap: var(--pal-size-xs);
     margin-top: var(--pal-size-l);
     width: 100%;
 
     font-size: var(--pal-size-font-2xs);
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
 
     > li {
       display: flex;

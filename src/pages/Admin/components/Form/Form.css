@@ -28,7 +28,7 @@
 
       > .cmp-section > .fields {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+        grid-template-columns: --responsive-grid-layout(15rem);
         grid-auto-flow: dense;
         align-items: flex-end;
         gap: var(--pal-size-s);
