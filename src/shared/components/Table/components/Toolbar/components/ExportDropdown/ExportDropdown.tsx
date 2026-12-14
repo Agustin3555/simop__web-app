@@ -6,9 +6,10 @@ import {
   OptionGroup,
   Option,
 } from '@/shared/components/OptionGroup/OptionGroup'
-import { ReportModal, ToonButton } from './components'
+import { CsvButton, ReportModal, ToonButton } from './components'
 import { ColumnBehavior } from '@/shared/core/types'
 import { CalcResults } from '@/shared/components/Table/hooks/useTableModel.hook'
+import { Icon } from '@/components'
 
 interface ExportDropdownProps {
   renderedColumns: ColumnBehavior[]
@@ -31,14 +32,14 @@ export const ExportDropdown = ({
 
   const options: Option[] = [
     {
-      label: `En vista (${renderedRows.length})`,
+      label: `En vista`,
       inputHtmlAttrs: {
         checked: selectionType === 'rendered',
         onChange: () => setSelectionType('rendered'),
       },
     },
     {
-      label: `Seleccionados (${selectedRows.length})`,
+      label: `Seleccionados`,
       inputHtmlAttrs: {
         checked: selectionType === 'selected',
         onChange: () => setSelectionType('selected'),
@@ -73,16 +74,27 @@ export const ExportDropdown = ({
       )}
     >
       <OptionGroup inputType="radio" size="s" {...{ options }} />
+      <div className="rows">
+        <p>{dataSet.rows.length}</p>
+        <small>Filas a exportar</small>
+        {200 < dataSet.rows.length && (
+          <div className="warning ui-xs">
+            <Icon iconClass="fa-solid fa-triangle-exclamation" />
+            <small>Puede tardar unos segundos.</small>
+          </div>
+        )}
+      </div>
       <div className="actions">
         <ReportModal {...{ dataSet, renderedColumns }} />
-        <Button
-          text="Excel"
+        {/* <Button
+          text=".xlsx (Excel)"
           title="Descargar .xlsx"
-          iconClass="fa-regular fa-file-excel"
+          iconClass="fa-solid fa-file-excel"
           border
           bodyStretch
-        />
-        <ToonButton {...{ dataSet, renderedColumns }} />
+        /> */}
+        <CsvButton {...{ dataSet, renderedColumns }} />
+        {/* <ToonButton {...{ dataSet, renderedColumns }} /> */}
       </div>
     </Dropdown>
   )

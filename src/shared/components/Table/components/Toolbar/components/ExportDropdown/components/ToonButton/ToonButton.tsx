@@ -1,19 +1,9 @@
-import { isValidElement, type ReactNode } from 'react'
 import { useHandleAction } from '@/hooks'
 import { Button } from '@/shared/components/Button/Button'
 import { ColumnBehavior } from '@/shared/core/types'
 import { CalcResults } from '@/shared/components/Table/hooks/useTableModel.hook'
 import { encode } from '@toon-format/toon'
-
-const getCellText = (node: ReactNode): string => {
-  if (node == null || typeof node === 'boolean') return ''
-  if (typeof node === 'string' || typeof node === 'number') return String(node)
-  if (Array.isArray(node)) return node.map(getCellText).join('')
-  if (isValidElement<{ children?: ReactNode }>(node))
-    return getCellText(node.props.children)
-
-  throw new Error('Unsupported report cell content')
-}
+import { getCellText } from '../../helpers'
 
 interface ToonButtonProps {
   renderedColumns: ColumnBehavior[]
@@ -68,8 +58,8 @@ export const ToonButton = ({ renderedColumns, dataSet }: ToonButtonProps) => {
 
   return (
     <Button
-      text="Para IA"
-      title="Copiar formato TOON"
+      text="TOON"
+      title="Copiar TOON"
       iconClass="fa-regular fa-copy"
       border
       bodyStretch

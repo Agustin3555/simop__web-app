@@ -150,9 +150,9 @@ export const ReportModal = ({ renderedColumns, dataSet }: ReportModalProps) => {
       handlingClass="cmp-report-modal"
       opener={attrs => (
         <Button
-          text="Informe"
-          title="Descargar .pdf"
-          iconClass="fa-regular fa-file-pdf"
+          text=".pdf (Informe)"
+          title="Generar .pdf"
+          iconClass="fa-solid fa-file-pdf"
           border
           bodyStretch
           htmlAttrs={attrs}
@@ -173,7 +173,7 @@ export const ReportModal = ({ renderedColumns, dataSet }: ReportModalProps) => {
         </Field>
         <Button
           text="Generar"
-          iconClass="fa-regular fa-file-pdf"
+          iconClass="fa-solid fa-file-pdf"
           submit
           {...{ progress, actionState }}
         />
