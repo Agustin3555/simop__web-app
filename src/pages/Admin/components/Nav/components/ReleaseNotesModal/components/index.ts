@@ -1,1 +1,1 @@
-export { default as Note } from './Note/Note'
+export * from './Note/Note'

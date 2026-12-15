@@ -17,6 +17,7 @@
     background-color: color-mix(in srgb, transparent, #000 25%);
     opacity: 0;
     backdrop-filter: blur(4px);
+    cursor: pointer;
     /* pointer-events: all; */
 
     transition:
@@ -27,15 +28,15 @@
     > .content {
       display: flex;
       flex-direction: column;
-      align-items: center;
       margin-inline: auto;
       max-width: var(--cmp-modal-max-width);
 
-      border-radius: var(--pal-size-xs);
-      background-color: var(--old-pal-color-a-l5);
+      border-radius: var(--pal-size-s);
+      background-color: var(--pal-color-white);
       box-shadow: var(--pal-shadow-1);
       translate: 0 var(--pal-size-xl);
       overflow: auto;
+      cursor: default;
 
       transition: translate var(--pal-time-m) var(--pal-timing-func-a);
     }

@@ -1,15 +1,17 @@
 import './Note.css'
-import { format } from '@formkit/tempo'
 import ReactMarkdown from 'react-markdown'
+import { format } from '@formkit/tempo'
+import { clsx } from '@/helpers'
 
 export interface NoteProps {
+  type?: 'new' | 'old'
   version: string
   date: string
   content: string
 }
 
-const Note = ({ version, date, content }: NoteProps) => (
-  <article className="cmp-note">
+export const Note = ({ type = 'new', version, date, content }: NoteProps) => (
+  <article className={clsx('cmp-note', type)}>
     <header>
       <h2>{version}</h2>
       <small>{format(date, 'medium')}</small>
@@ -17,5 +19,3 @@ const Note = ({ version, date, content }: NoteProps) => (
     <ReactMarkdown>{content}</ReactMarkdown>
   </article>
 )
-
-export default Note

@@ -1,13 +1,14 @@
 import './ReleaseNotesModal.css'
-import { MouseEventHandler, useCallback, useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useToggle } from '@/pages/Admin/hooks/useToggle.hook'
+import { useLatestVersionUsed } from './latestVersionUsed.store'
 import { Icon } from '@/components'
-import Note, { NoteProps } from './components/Note/Note'
-import { clsx, safe } from '@/helpers'
-import { lastSeenVersionEntity } from '@/pages/Admin/services/localStorage/entities/lastSeenVersion'
+import { Button } from '@/shared/components/Button/Button'
+import { Modal } from '@/shared/components/Modal/Modal'
+import { Note, NoteProps } from './components'
+import { clsx } from '@/helpers'
 import changelogRaw from '@/../CHANGELOG.md?raw'
 import pkg from '@/../package.json'
-import { Button } from '@/shared/components/Button/Button'
 
 const parseChangelog = (md: string) => {
   const normalized = md.replace(/\r\n/g, '\n')
@@ -32,19 +33,6 @@ const parseChangelog = (md: string) => {
   return entries
 }
 
-const compareVersions = (v1: string, v2?: string) => {
-  if (!v2) return 1
-  const a = v1.split('.').map(Number)
-  const b = v2.split('.').map(Number)
-  for (let i = 0; i < 3; i++) {
-    if ((a[i] ?? 0) > (b[i] ?? 0)) return 1
-    if ((a[i] ?? 0) < (b[i] ?? 0)) return -1
-  }
-  return 0
-}
-
-const iser = (v1: string, v2?: string) => compareVersions(v1, v2) === 1
-
 const createIcon = (iconClass: string) => {
   const icon = window.document.createElement('i')
   icon.classList.add('cmp-icon', 'fa-solid', iconClass)
@@ -52,65 +40,44 @@ const createIcon = (iconClass: string) => {
 }
 
 const TYPES_MATCHER: Record<string, HTMLElement> = {
-  'Nuevas funcionalidades': createIcon('fa-plus'), // feat
-  Mejoras: createIcon('fa-wrench'), // impr
-  Correcciones: createIcon('fa-bug'), // fix
+  'Nuevas características': createIcon('fa-diamond'), // feat
+  Mejoras: createIcon('fa-arrow-trend-up'), // impr
+  Correcciones: createIcon('fa-bug-slash'), // fix
   Obsoleto: createIcon('fa-ban'), // depr
 }
 
+const [latestNote, ...oldNotes] = parseChangelog(changelogRaw)
+
 const ReleaseNotesModal = () => {
-  const [lastSeenVersion, setLastSeenVersion] = useState(
-    safe(() => lastSeenVersionEntity.state).result,
-  )
-
-  useEffect(() => {
-    if (lastSeenVersion) lastSeenVersionEntity.state = lastSeenVersion
-  }, [lastSeenVersion])
-
-  const [{ newEntries, oldEntries }] = useState(() => {
-    const [latest, ...restEntries] = parseChangelog(changelogRaw)
-
-    const newEntries = [
-      latest,
-      ...restEntries.filter(v => iser(v.version, lastSeenVersion)),
-    ]
-
-    const oldEntries = restEntries.filter(
-      v => !iser(v.version, lastSeenVersion),
-    )
-
-    return { newEntries, oldEntries }
-  })
-
-  const [newNotes, setNotes] = useState(newEntries)
-  const [oldNotes, setOldNotes] = useState(oldEntries)
-
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const latestVersionUsed = useLatestVersionUsed(s => s.version)
+  const setLatestVersionUsed = useLatestVersionUsed(s => s.setVersion)
   const [oldsExpanded, handleToggleClick, setOldsExpanded] = useToggle()
 
-  const handleClose = useCallback(() => {
-    const latestVersion = newNotes[0].version
-    setLastSeenVersion(latestVersion)
-    setOldsExpanded(false)
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog || !latestNote || latestVersionUsed === latestNote.version)
+      return
 
-    if (1 < newNotes.length) {
-      const [currentVersionNote, ...rest] = newNotes
-
-      setNotes([currentVersionNote])
-      setOldNotes(prev => [...rest, ...prev])
+    if (!dialog.open) {
+      dialog.showModal()
+      const focused = document.activeElement
+      if (focused instanceof HTMLElement && dialog.contains(focused))
+        focused.blur()
     }
-  }, [newNotes, setOldsExpanded])
 
-  const handleDialogClick = useCallback<MouseEventHandler<HTMLElement>>(
-    e => {
-      const element = e.target as HTMLElement
-      if (element.id !== 'notes-modal') return
+    setLatestVersionUsed(latestNote.version)
+  }, [latestVersionUsed, setLatestVersionUsed])
 
-      const dialog = element as HTMLDialogElement
-      handleClose()
-      dialog.close()
-    },
-    [handleClose],
-  )
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+
+    const handleClose = () => setOldsExpanded(false)
+    dialog.addEventListener('close', handleClose)
+
+    return () => dialog.removeEventListener('close', handleClose)
+  }, [setOldsExpanded])
 
   useEffect(() => {
     const notes = window.document.querySelectorAll('.notes')
@@ -124,50 +91,36 @@ const ReleaseNotesModal = () => {
         icon && h3.prepend(icon.cloneNode())
       })
     })
-  }, [oldNotes, newNotes])
-
-  // TODO: abrir modal automáticamente si hay una nueva versión disponible
-  // const newVersionAvailable =
-  //   compareVersions(pkg.version, lastSeenVersion) === 1
+  }, [])
 
   return (
-    <div className="cmp-release-notes-modal">
-      <Button
-        text={`v${pkg.version}`}
-        size="s"
-        border
-        htmlAttrs={{ commandfor: 'notes-modal', command: 'show-modal' }}
-      />
-      <dialog id="notes-modal" onClick={handleDialogClick}>
-        <div className="content">
-          <header>
-            <h2>Notas de versión</h2>
-          </header>
-          {newNotes.length !== 0 && (
-            <section className="news notes">
-              {newNotes.map(note => (
-                <Note key={note.version} {...note} />
-              ))}
-            </section>
-          )}
-          {oldNotes.length !== 0 && (
-            <section className={clsx('olds', { 'is-expanded': oldsExpanded })}>
-              <div className="notes">
-                {oldNotes.map(note => (
-                  <Note key={note.version} {...note} />
-                ))}
-              </div>
-              <button onClick={handleToggleClick}>
-                {oldsExpanded
-                  ? 'Cerrar versiones pasadas'
-                  : 'Versiones pasadas'}
-                <Icon iconClass="fa-solid fa-angle-down" />
-              </button>
-            </section>
-          )}
-        </div>
-      </dialog>
-    </div>
+    <Modal
+      handlingClass={clsx('cmp-release-notes-modal', { oldsExpanded })}
+      ref={dialogRef}
+      opener={attrs => (
+        <Button text={`v${pkg.version}`} size="s" border htmlAttrs={attrs} />
+      )}
+    >
+      <div className="scroll-fade">
+        <h2>Notas de versión</h2>
+        {latestNote && (
+          <section className="notes">
+            <Note {...latestNote} />
+          </section>
+        )}
+        {oldNotes.length !== 0 && (
+          <section className="notes olds">
+            {oldNotes.map(note => (
+              <Note key={note.version} type="old" {...note} />
+            ))}
+          </section>
+        )}
+      </div>
+      <button className="ui-m" onClick={handleToggleClick}>
+        {oldsExpanded ? 'Cerrar versiones pasadas' : 'Ver versiones pasadas'}
+        <Icon iconClass="fa-solid fa-angle-down" />
+      </button>
+    </Modal>
   )
 }
 

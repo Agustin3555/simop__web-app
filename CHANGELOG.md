@@ -1,6 +1,6 @@
 ## `1.2.0` - 2025-11-26
 
-### Nuevas funcionalidades
+### Nuevas características
 
 - Se agrega la posibilidad de elegir entre 2 tipos de diseño para visualizar los grupos y campos de los formularios.
 - Habilita la posibilidad de confirmar los formularios con “Enter”.
@@ -19,7 +19,7 @@
 
 ## `1.1.3` - 2025-10-20
 
-### Nuevas funcionalidades
+### Nuevas características
 
 #### Notas de versión
 
