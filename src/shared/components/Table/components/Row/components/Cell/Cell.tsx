@@ -2,8 +2,8 @@ import './Cell.css'
 import { useSubmitAction } from '@/hooks'
 import { ServiceData } from '@/infra/http/service.type'
 import { ColumnBehavior } from '@/shared/core/types'
-import { TableProps } from '../../Table'
 import { Button } from '@/shared/components/Button/Button'
+import { TableProps } from '@/shared/components/Table/Table'
 
 interface CellProps extends Pick<TableProps, 'updater'> {
   rowId: string

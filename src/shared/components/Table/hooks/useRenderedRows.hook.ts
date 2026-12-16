@@ -8,7 +8,7 @@ import type { ColumnBehavior } from '@/shared/core/types'
 
 type Row = object
 type TableColumn = ColumnBehavior
-type RenderedRow = { key: string; row: Record<string, unknown> }
+export type RenderedRow = { key: string; row: Record<string, unknown> }
 
 export const getRowValue = (row: Row, key: string): unknown =>
   Reflect.get(row, key)

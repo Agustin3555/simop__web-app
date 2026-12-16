@@ -4,10 +4,9 @@ import { useTable } from './contexts/Table/useTable.hook'
 import { useTableModel } from './hooks/useTableModel.hook'
 import { useInfiniteRows } from './hooks/useInfiniteRows.hook'
 import {
-  Cell,
   ColumnFooter,
   ColumnHeader,
-  RowSelectorCell,
+  Row,
   RowSelectorHeader,
   TogglesState,
   Toolbar,
@@ -114,18 +113,11 @@ export const Table = ({
           inert={isRendering}
         >
           {visibleRows.map(r => (
-            <li className="row" key={r.key}>
-              <RowSelectorCell rowKey={r.key} />
-              {renderedColumns.map(c => (
-                <Cell
-                  key={`${r.key}-${c.usefulDef.key}`}
-                  rowId={r.key}
-                  column={c}
-                  value={r.row[c.usefulDef.key]}
-                  {...{ updater, editMode }}
-                />
-              ))}
-            </li>
+            <Row
+              key={r.key}
+              data={r}
+              {...{ renderedColumns, editMode, updater }}
+            />
           ))}
         </ol>
         {loadMoreTrigger}

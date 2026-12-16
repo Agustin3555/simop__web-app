@@ -1,7 +1,7 @@
 import './RowSelectorCell.css'
-import { useTable } from '../../contexts/Table/useTable.hook'
-import { RowKey } from '../../contexts/Table/table.store'
+import { useTable } from '@/shared/components/Table/contexts/Table/useTable.hook'
 import { Checker } from '@/shared/components/Checker/Checker'
+import { RowKey } from '@/shared/components/Table/contexts/Table/table.store'
 
 interface RowSelectorCellProps {
   rowKey: RowKey

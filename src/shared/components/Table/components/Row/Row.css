@@ -1,0 +1,19 @@
+.cmp-row {
+  display: flex;
+  border-bottom: var(--line-thickness) solid var(--pal-color-a-50);
+
+  white-space: nowrap;
+  content-visibility: auto;
+
+  > * {
+    flex-shrink: 0;
+  }
+
+  &:last-child {
+    border: none;
+  }
+
+  &:hover {
+    background-color: var(--pal-color-a-50);
+  }
+}
