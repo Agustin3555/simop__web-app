@@ -1,5 +1,6 @@
 .cmp-toolbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--pal-size-2xs);
   border-bottom: var(--line-thickness) solid var(--pal-color-a-150);

@@ -13,6 +13,7 @@ type Style = 'toggle' | 'switch'
 
 export interface ToggleProps {
   handlingClass?: string
+  text?: string
   title: string
   iconClass?: string
   size?: 's' | 'm' | 'l'
@@ -24,6 +25,7 @@ export interface ToggleProps {
 
 const Toggle = ({
   handlingClass,
+  text,
   title,
   iconClass = 'fa-solid fa-check',
   size = 's',
@@ -37,6 +39,7 @@ const Toggle = ({
       toggle: (
         <div className="toggle">
           <Icon {...{ iconClass }} />
+          {text && <span>{text}</span>}
         </div>
       ),
       switch: (

@@ -48,6 +48,7 @@ export const buildBooleanColumnBehavior = (
   return {
     usefulDef: {
       key,
+      type: 'boolean',
       title,
       input: { isHidden },
       column: { size },

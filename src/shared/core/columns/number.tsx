@@ -90,6 +90,7 @@ export const buildNumberColumnBehavior = (
   return {
     usefulDef: {
       key,
+      type: 'number',
       title,
       input: { isHidden },
       column: { size },

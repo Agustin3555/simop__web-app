@@ -37,13 +37,12 @@ export const Table = ({
   data,
 }: TableProps) => {
   const editModeState = useState(false)
-  const [editMode] = editModeState
+  const [editMode, setEditMode] = editModeState
 
   const togglesState = useState<TogglesState>(togglesStateInit)
   const [toggles] = togglesState
 
   const loadColumns = useTable(s => s.loadColumns)
-  // const state = useTable(s => s.columnVisibility)
 
   useEffect(() => {
     loadColumns(columns)
@@ -116,7 +115,7 @@ export const Table = ({
             <Row
               key={r.key}
               data={r}
-              {...{ renderedColumns, editMode, updater }}
+              {...{ renderedColumns, editMode, setEditMode, updater }}
             />
           ))}
         </ol>

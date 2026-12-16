@@ -86,9 +86,11 @@ export const buildRefColumnBehavior = (def: RefColumn): ColumnBehavior => {
   return {
     usefulDef: {
       key,
+      type: 'ref',
       title,
       input: { isHidden },
       column: { size },
+      isMultiple,
     },
 
     getFormField: (value, config = {}) => {

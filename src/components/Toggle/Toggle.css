@@ -18,27 +18,36 @@
   }
 
   > .toggle {
-    align-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-gap);
     border-width: var(--line-thickness);
     border-style: solid;
     border-color: var(--old-pal-color-gs-200);
-    aspect-ratio: 1;
-    width: var(--ui-height);
+    min-width: var(--ui-height);
+    height: var(--ui-height);
 
     transition:
       border-color var(--pal-time-xs) ease-out,
       color var(--pal-time-xs) ease-out,
       background-color var(--pal-time-xs) ease-out;
 
-    > * {
-      margin-inline: auto;
-    }
-
     .cmp-toggle:has(input:checked) > & {
       border-color: var(--cmp-toggle-color);
 
       color: var(--pal-color-white);
       background-color: var(--cmp-toggle-color);
+    }
+
+    > span {
+      font-size: var(--ui-font-size);
+      line-height: 0;
+    }
+
+    &:has(> span) {
+      padding-right: 0.5em;
+      padding-left: 0.375em;
     }
   }
 

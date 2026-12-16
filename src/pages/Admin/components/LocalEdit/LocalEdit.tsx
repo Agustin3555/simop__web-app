@@ -11,73 +11,11 @@ import { useQuery } from '@tanstack/react-query'
 import { Icon, Loader } from '@/components'
 import Form from '../Form/Form'
 import { Explanation } from './components'
-import { ColumnDef } from '@/shared/core/types'
 import { clsx } from '@/helpers'
-
-const areFieldValuesEqual = (a: unknown, b: unknown): boolean => {
-  if (Object.is(a, b)) return true
-
-  if (Array.isArray(a) && Array.isArray(b)) {
-    if (a.length !== b.length) return false
-
-    const remaining = [...b]
-    return a.every(value => {
-      const index = remaining.findIndex(other =>
-        areFieldValuesEqual(value, other),
-      )
-      if (index === -1) return false
-      remaining.splice(index, 1)
-      return true
-    })
-  }
-
-  return (
-    typeof a === 'object' &&
-    a !== null &&
-    'id' in a &&
-    typeof b === 'object' &&
-    b !== null &&
-    'id' in b &&
-    Object.is(a.id, b.id)
-  )
-}
-
-const getComparableValue = (value: unknown, column: ColumnDef): unknown => {
-  if (value == null && column.type !== 'ref') return null
-
-  if (column.type === 'ref') {
-    const getId = (ref: unknown) =>
-      typeof ref === 'object' && ref !== null && 'id' in ref ? ref.id : ref
-
-    if (column.isMultiple) {
-      return Array.isArray(value)
-        ? value.map(getId).filter(id => id != null)
-        : value == null
-          ? []
-          : value
-    }
-
-    return value == null ? undefined : getId(value)
-  }
-
-  if (column.type === 'datetime' && typeof value === 'string') {
-    if (!column.withTime) return value.slice(0, 10)
-
-    const timestamp = Date.parse(value)
-    if (Number.isFinite(timestamp)) {
-      return new Date(timestamp).toISOString().slice(0, 16)
-    }
-  }
-
-  if (
-    column.type === 'number' &&
-    (typeof value === 'number' || typeof value === 'string')
-  ) {
-    return String(value)
-  }
-
-  return value
-}
+import {
+  areFieldValuesEqual,
+  getChangedFormData,
+} from '@/shared/core/form.helper'
 
 const LocalEditBody = () => {
   const rowSelection = useTable(s => s.rowSelection)
@@ -89,7 +27,6 @@ const LocalEditBody = () => {
     tableDef: {
       key,
       anchorColumnKey,
-      columnDefs,
       mutationColumns,
       mutationColumnGroups,
       services,
@@ -131,8 +68,6 @@ const LocalEditBody = () => {
 
         mutationColumns.forEach(columnKey => {
           const column = columns.find(c => c.usefulDef.key === columnKey)!
-          const columnDef = columnDefs.find(c => c.key === columnKey)!
-          const fieldData: Record<string, unknown> = {}
           const mix = selectedEntities.some(
             e =>
               !areFieldValuesEqual(
@@ -140,22 +75,15 @@ const LocalEditBody = () => {
                 e[columnKey],
               ),
           )
-          column.writeFormValue(formValues, fieldData, !mix)
-
-          Object.entries(fieldData).forEach(([key, value]) => {
-            const newValue = getComparableValue(value, columnDef)
-            if (
-              selectedEntities.some(
-                entity =>
-                  !areFieldValuesEqual(
-                    getComparableValue(entity[columnKey], columnDef),
-                    newValue,
-                  ),
-              )
-            ) {
-              updateData[key] = value
-            }
-          })
+          Object.assign(
+            updateData,
+            getChangedFormData(
+              formValues,
+              column,
+              selectedEntities.map(entity => entity[columnKey]),
+              !mix,
+            ),
+          )
         })
 
         if (Object.keys(updateData).length > 0) {

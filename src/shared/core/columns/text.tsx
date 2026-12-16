@@ -37,6 +37,7 @@ export const buildTextColumnBehavior = (def: TextColumn): ColumnBehavior => {
   return {
     usefulDef: {
       key,
+      type: 'text',
       title,
       input: { isHidden },
       column: { size },

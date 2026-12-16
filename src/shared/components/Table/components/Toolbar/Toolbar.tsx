@@ -73,7 +73,8 @@ export const Toolbar = ({
         {editModeState && (
           <Toggle
             handlingClass="edit-mode"
-            title="Modo edición"
+            text="Edición rápida"
+            title="Modo de edición rápida"
             iconClass="fa-solid fa-pen"
             value={editModeState[0]}
             setValue={editModeState[1]}

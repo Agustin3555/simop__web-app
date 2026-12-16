@@ -60,9 +60,12 @@ export type ColumnDef =
 export type ColumnBehavior = {
   usefulDef: {
     key: string
+    type: ColumnDef['type']
     title: string
     input: { isHidden: boolean }
     column: { size: number }
+    isMultiple?: boolean
+    withTime?: boolean
   }
 
   getFormField: (

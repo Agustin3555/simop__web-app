@@ -77,9 +77,11 @@ export const buildDatetimeColumnBehavior = (
   return {
     usefulDef: {
       key,
+      type: 'datetime',
       title,
       input: { isHidden },
       column: { size },
+      withTime,
     },
 
     getFormField: (value, config = {}) => {
