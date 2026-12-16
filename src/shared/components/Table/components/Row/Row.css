@@ -2,11 +2,39 @@
   display: flex;
   border-bottom: var(--line-thickness) solid var(--pal-color-a-50);
 
-  white-space: nowrap;
   content-visibility: auto;
+
+  .sticky-column {
+    position: sticky;
+    z-index: 1;
+    left: 0;
+
+    align-content: center;
+    border-right: var(--line-thickness) solid var(--pal-color-a-150);
+    padding: var(--pal-size-s);
+    width: calc(
+      var(--pal-size-s) * 2 + var(--pal-size-l) + var(--line-thickness)
+    );
+
+    background-color: var(--pal-color-white);
+
+    > label {
+      cursor: pointer;
+    }
+
+    > .cmp-button {
+      --cmp-button-color-target: var(--pal-color-b-500);
+
+      color: var(--pal-color-white);
+    }
+  }
 
   > * {
     flex-shrink: 0;
+  }
+
+  > form {
+    display: contents;
   }
 
   &:last-child {
@@ -14,6 +42,10 @@
   }
 
   &:hover {
+    background-color: var(--pal-color-a-50);
+  }
+
+  &:has(input:checked) > .sticky-column {
     background-color: var(--pal-color-a-50);
   }
 }
