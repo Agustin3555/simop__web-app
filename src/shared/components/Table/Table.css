@@ -1,13 +1,10 @@
 .cmp-table {
   display: flex;
   flex-direction: column;
-  border-width: 0;
-  border-style: solid;
-  border-color: var(--old-pal-color-a-l4);
-  border-top-width: var(--line-thickness);
+  border-top: var(--line-thickness) solid var(--pal-color-a-150);
   max-width: max-content;
 
-  background-color: var(--old-pal-color-white);
+  background-color: var(--pal-color-white);
   overflow: auto;
 
   > .table {
@@ -26,10 +23,7 @@
       display: flex;
 
       > * {
-        border-width: 0;
-        border-style: solid;
-        border-color: var(--old-pal-color-a-l4);
-        border-right-width: var(--line-thickness);
+        border-right: var(--line-thickness) solid var(--pal-color-a-150);
 
         &:last-child {
           border: none;
@@ -44,10 +38,7 @@
     > header {
       z-index: 1;
 
-      border-width: 0;
-      border-style: solid;
-      border-color: var(--old-pal-color-a-l4);
-      border-bottom-width: var(--line-thickness);
+      border-bottom: var(--line-thickness) solid var(--pal-color-a-150);
 
       &.stick {
         top: 0;
@@ -60,11 +51,7 @@
 
       > .row {
         display: flex;
-
-        border-width: 0;
-        border-style: solid;
-        border-color: var(--old-pal-color-a-l5);
-        border-bottom-width: var(--line-thickness);
+        border-bottom: var(--line-thickness) solid var(--pal-color-a-50);
 
         white-space: nowrap;
         content-visibility: auto;
@@ -78,7 +65,7 @@
         }
 
         &:hover {
-          background-color: var(--old-pal-color-a-l5);
+          background-color: var(--pal-color-a-50);
         }
       }
 
@@ -88,10 +75,7 @@
     }
 
     > footer {
-      border-width: 0;
-      border-style: solid;
-      border-color: var(--old-pal-color-a-l4);
-      border-top-width: var(--line-thickness);
+      border-top: var(--line-thickness) solid var(--pal-color-a-150);
 
       &.stick {
         bottom: 0;

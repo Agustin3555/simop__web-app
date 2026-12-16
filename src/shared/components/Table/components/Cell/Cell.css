@@ -21,7 +21,7 @@
       right: 0;
       bottom: 0;
 
-      color: var(--old-pal-color-white);
+      color: var(--pal-color-white);
       opacity: 0;
 
       transition: opacity var(--pal-time-xs) ease-out;

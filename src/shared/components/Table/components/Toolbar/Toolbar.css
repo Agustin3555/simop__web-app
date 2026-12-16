@@ -2,10 +2,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--pal-size-2xs);
-  border-width: 0;
-  border-style: solid;
-  border-color: var(--pal-color-a-200);
-  border-bottom-width: var(--line-thickness);
+  border-bottom: var(--line-thickness) solid var(--pal-color-a-150);
   padding: var(--pal-size-2xs);
 
   > * {
