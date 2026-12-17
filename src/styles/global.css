@@ -10,7 +10,8 @@
   color: inherit;
   scroll-behavior: smooth;
   scrollbar-width: thin;
-  scrollbar-color: var(--pal-color-a-200) transparent;
+  scrollbar-color: color-mix(in srgb, var(--pal-color-a-800) 37.5%, transparent)
+    transparent;
 }
 
 :root {

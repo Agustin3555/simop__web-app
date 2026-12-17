@@ -73,6 +73,8 @@ const Nav = () => {
       <nav>
         <FavoriteViews small />
       </nav>
+      {/* TODO: permitir abrir el modal pero no renderizarlo */}
+      {/* <ReleaseNotesModal /> */}
     </>
   )
 
