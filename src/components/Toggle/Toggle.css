@@ -6,7 +6,7 @@
   --cmp-icon-size: var(--ui-icon-size);
   --border-radius: var(--pal-size-2xs);
 
-  color: var(--old-pal-color-gs-400);
+  color: var(--pal-color-n-400);
   cursor: pointer;
 
   > input {
@@ -24,7 +24,7 @@
     gap: var(--ui-gap);
     border-width: var(--line-thickness);
     border-style: solid;
-    border-color: var(--old-pal-color-gs-200);
+    border-color: var(--pal-color-n-200);
     min-width: var(--ui-height);
     height: var(--ui-height);
 
@@ -59,7 +59,7 @@
 
     border-width: var(--line-thickness);
     border-style: solid;
-    border-color: var(--old-pal-color-gs-200);
+    border-color: var(--pal-color-n-250);
     width: var(--width);
     height: var(--height);
 
@@ -67,8 +67,8 @@
       90deg,
       var(--cmp-toggle-color) 0%,
       var(--cmp-toggle-color) 50%,
-      var(--old-pal-color-gs-200) 50%,
-      var(--old-pal-color-gs-200) 100%
+      var(--pal-color-n-150) 50%,
+      var(--pal-color-n-150) 100%
     );
     overflow: hidden;
 
@@ -86,6 +86,7 @@
 
       border-radius: calc(var(--border-radius) - var(--line-thickness));
       background-color: var(--pal-color-white);
+      box-shadow: var(--pal-shadow-1);
 
       transition: left var(--pal-time-s) ease;
 

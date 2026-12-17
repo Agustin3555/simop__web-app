@@ -55,9 +55,5 @@
         border-bottom-left-radius: 0;
       }
     }
-
-    > .total {
-      color: var(--pal-color-a-500);
-    }
   }
 }

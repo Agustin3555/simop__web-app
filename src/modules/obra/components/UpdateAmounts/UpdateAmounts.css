@@ -23,7 +23,7 @@
       text-align: center;
 
       border-radius: var(--pal-size-2xs);
-      background-color: var(--old-pal-color-a-l5);
+      background-color: var(--pal-color-a-100);
     }
   }
 }

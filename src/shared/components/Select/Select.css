@@ -1,7 +1,4 @@
 .cmp-select {
-  --picker-padding: var(--pal-size-3xs);
-  --border-radius: var(--pal-size-xs);
-
   border: none;
 
   &,
@@ -43,12 +40,11 @@
 
   > option {
     display: flex;
-    padding-inline: var(--ui-padding-inline);
+    padding-inline: 1em;
     height: var(--ui-height);
 
     font-size: var(--ui-font-size);
 
-    border-radius: calc(var(--border-radius) - var(--picker-padding));
     cursor: pointer;
 
     &::checkmark {
@@ -56,12 +52,11 @@
     }
 
     &:hover {
-      background-color: var(--pal-color-a-100);
+      background-color: var(--pal-color-a-50);
     }
 
     &:checked {
-      color: var(--pal-color-white);
-      background-color: var(--pal-color-a-500);
+      background-color: var(--pal-color-a-100);
     }
   }
 
@@ -73,13 +68,12 @@
     margin-block: var(--pal-size-m);
     border-width: var(--line-thickness);
     border-style: solid;
-    border-color: var(--pal-color-a-200);
+    border-color: var(--pal-color-a-150);
     border-right-width: 0;
     border-bottom-width: 0;
-    padding: var(--picker-padding);
     max-height: 19.25rem;
 
-    border-radius: var(--border-radius);
+    border-radius: var(--pal-size-xs);
     box-shadow: var(--pal-shadow-1);
     scale: 0.95;
     opacity: 0;

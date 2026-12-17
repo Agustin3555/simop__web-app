@@ -29,9 +29,7 @@ export const Dropdown = ({
     <div className={clsx('cmp-dropdown', handlingClass)}>
       {opener({ popoverTarget: id })}
       <div
-        className={clsx('dropdown', 'raised-panel', {
-          gallery: !!gallery,
-        })}
+        className={clsx('dropdown', 'float', { gallery: !!gallery })}
         style={varList({ c: gallery?.c, r: gallery?.r })}
         popover="auto"
         {...{ ref, id }}

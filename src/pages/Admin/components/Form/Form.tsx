@@ -41,6 +41,7 @@ const Form = ({
             iconClass="fa-solid fa-eraser"
             value={resetOnSuccess}
             setValue={setResetOnSuccess}
+            style="switch"
           />
         )}
       </header>
