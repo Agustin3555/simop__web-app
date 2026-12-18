@@ -1,3 +1,4 @@
+import { MONEY_COLUMN } from '@/shared/core/consts'
 import { ModificacionModel } from '.'
 import { toColumnDefsWithShared } from '@/shared/core/column.helper'
 
@@ -22,23 +23,15 @@ export const ModificacionColumns =
       title: 'Número De Resolución',
     },
     monto: {
-      type: 'number',
+      ...MONEY_COLUMN,
       title: 'Monto',
-      pre: '$',
-      isDecimal: true,
-      isMoney: true,
-      isBig: true,
       columnConfig: {
         calc: 'sum',
       },
     },
     nuevoMontoObra: {
-      type: 'number',
+      ...MONEY_COLUMN,
       title: 'Nuevo Monto',
-      pre: '$',
-      isDecimal: true,
-      isMoney: true,
-      isBig: true,
       columnConfig: {
         calc: 'sum',
       },

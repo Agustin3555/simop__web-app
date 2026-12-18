@@ -1,3 +1,4 @@
+import { MONEY_COLUMN } from '@/shared/core/consts'
 import { FojaMedicionModel } from '.'
 import { toColumnDefsWithShared } from '@/shared/core/column.helper'
 
@@ -39,12 +40,8 @@ export const FojaMedicionColumns =
       title: 'Fecha Certificación',
     },
     montoTotal: {
-      type: 'number',
+      ...MONEY_COLUMN,
       title: 'Monto Total',
-      pre: '$',
-      isDecimal: true,
-      isMoney: true,
-      isBig: true,
       columnConfig: {
         calc: 'sum',
       },

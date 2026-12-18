@@ -43,3 +43,10 @@ export const SHARED_COLUMNS: ColumnDef[] = [
     },
   },
 ]
+
+export const MONEY_COLUMN = {
+  type: 'number',
+  pre: '$',
+  isBig: true,
+  isDecimal: true,
+} satisfies Partial<ColumnDef>

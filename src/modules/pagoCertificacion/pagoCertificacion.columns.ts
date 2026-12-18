@@ -1,3 +1,4 @@
+import { MONEY_COLUMN } from '@/shared/core/consts'
 import { PagoCertificacionModel } from '.'
 import { toColumnDefsWithShared } from '@/shared/core/column.helper'
 
@@ -22,12 +23,8 @@ export const PagoCertificacionColumns =
       title: 'Fecha de Pago',
     },
     monto: {
-      type: 'number',
+      ...MONEY_COLUMN,
       title: 'Monto orden de pago',
-      pre: '$',
-      isDecimal: true,
-      isMoney: true,
-      isBig: true,
       columnConfig: {
         calc: 'sum',
       },

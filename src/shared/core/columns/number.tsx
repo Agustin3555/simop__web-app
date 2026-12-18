@@ -1,3 +1,4 @@
+import { ReactNode } from 'react'
 import { Field } from '@/shared/components/Field/Field'
 import { Input } from '@/shared/components/Input/Input'
 import {
@@ -7,6 +8,7 @@ import {
   InputConfig,
   ColumnConfig,
 } from '../types'
+import { StylizedNumber } from '@/shared/components/StylizedNumber/StylizedNumber'
 import { StyleSheet, Text } from '@react-pdf/renderer'
 
 interface NumberRange {
@@ -40,12 +42,17 @@ const getNumberRange = (value: unknown): NumberRange => {
 
 const toNumber = (value: unknown) => {
   if (typeof value !== 'number' && typeof value !== 'string') return
-
   if (typeof value === 'string' && value.trim() === '') return
 
   const number = Number(value)
-
   return Number.isFinite(number) ? number : undefined
+}
+
+const getDecimalStep = (maxDecimalDigits: number) => {
+  const digits = Number.isFinite(maxDecimalDigits)
+    ? Math.max(0, Math.floor(maxDecimalDigits))
+    : 0
+  return digits === 0 ? '1' : `0.${'0'.repeat(digits - 1)}1`
 }
 
 type CalcType = 'sum' | 'average'
@@ -55,9 +62,10 @@ export interface NumberColumn extends Column {
   title: string
   pre?: string
   sub?: string
-  isDecimal?: boolean
-  isMoney?: boolean
   isBig?: boolean
+  isDecimal?: boolean
+  minDecimalDigits?: number
+  maxDecimalDigits?: number
   columnConfig?: ColumnConfig & {
     calc?: CalcType
   }
@@ -75,9 +83,10 @@ export const buildNumberColumnBehavior = (
     title: originTitle,
     pre = '',
     sub = '',
-    isDecimal = false,
-    isMoney = false,
     isBig = false,
+    isDecimal = false,
+    minDecimalDigits = 2,
+    maxDecimalDigits = 4,
     columnConfig,
     inputConfig,
   } = def
@@ -86,6 +95,25 @@ export const buildNumberColumnBehavior = (
   const { isHidden = false, isRequired = false, min, max } = inputConfig ?? {}
 
   const title = overrideTitle ?? originTitle
+  const decimalStep = getDecimalStep(maxDecimalDigits)
+
+  const getDisplay = (
+    value: number | string,
+  ): { plain: () => string; component: () => ReactNode } => {
+    const formattedValue = isDecimal
+      ? new Intl.NumberFormat('es-ES', {
+          minimumFractionDigits: minDecimalDigits,
+          maximumFractionDigits: maxDecimalDigits,
+        }).format(Number(value))
+      : value
+
+    return {
+      plain: () => [pre, formattedValue, sub].join(' ').trim(),
+      component: () => (
+        <StylizedNumber value={formattedValue} {...{ pre, sub }} />
+      ),
+    }
+  }
 
   return {
     usefulDef: {
@@ -110,8 +138,10 @@ export const buildNumberColumnBehavior = (
             htmlAttrs={{
               name: key,
               type: 'number',
-              step: isDecimal ? '0.000001' : undefined,
+              step: isDecimal ? decimalStep : undefined,
               ...(!editMode && { required: isRequired }),
+              min,
+              max,
               defaultValue:
                 typeof value === 'string' || typeof value === 'number'
                   ? value
@@ -188,7 +218,7 @@ export const buildNumberColumnBehavior = (
             <Input
               htmlAttrs={{
                 type: 'number',
-                step: isDecimal ? '0.000001' : '1',
+                step: isDecimal ? decimalStep : '1',
                 placeholder: 'Buscar...',
                 value: range.exact,
                 onChange: ({ currentTarget: { value } }) => {
@@ -202,7 +232,7 @@ export const buildNumberColumnBehavior = (
             <Input
               htmlAttrs={{
                 type: 'number',
-                step: isDecimal ? '0.000001' : '1',
+                step: isDecimal ? decimalStep : '1',
                 placeholder: 'Min...',
                 value: range.min,
                 onChange: ({ currentTarget: { value } }) => {
@@ -216,7 +246,7 @@ export const buildNumberColumnBehavior = (
             <Input
               htmlAttrs={{
                 type: 'number',
-                step: isDecimal ? '0.000001' : '1',
+                step: isDecimal ? decimalStep : '1',
                 placeholder: 'Max...',
                 value: range.max,
                 onChange: ({ currentTarget: { value } }) => {
@@ -233,20 +263,7 @@ export const buildNumberColumnBehavior = (
       if (value === undefined || value === null) return
       if (typeof value !== 'number' && typeof value !== 'string') return
 
-      const displayValue = isMoney
-        ? new Intl.NumberFormat('es-ES', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 6,
-          }).format(Number(value))
-        : value
-
-      return (
-        <p className="text">
-          {pre && <small className="pre">{pre}</small>}
-          {displayValue}
-          {sub && <small className="sub">{sub}</small>}
-        </p>
-      )
+      return getDisplay(value).component()
     },
 
     getTableFooterCalcs: () => {
@@ -300,18 +317,7 @@ export const buildNumberColumnBehavior = (
         value: {},
       })
 
-      const displayValue = isMoney
-        ? new Intl.NumberFormat('es-ES', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 6,
-          }).format(Number(value))
-        : value
-
-      return (
-        <Text style={styles.value}>
-          {[pre, displayValue, sub].join(' ').trim()}
-        </Text>
-      )
+      return <Text style={styles.value}>{getDisplay(value).plain()}</Text>
     },
   }
 }

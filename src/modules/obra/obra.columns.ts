@@ -1,3 +1,4 @@
+import { MONEY_COLUMN } from '@/shared/core/consts'
 import { ObraModel } from '.'
 import { toColumnDefsWithShared } from '@/shared/core/column.helper'
 
@@ -77,20 +78,12 @@ export const ObraColumns = toColumnDefsWithShared<ObraModel.Entity>({
     title: 'Gestión 2023 - 2027',
   },
   montoContratacion: {
-    type: 'number',
+    ...MONEY_COLUMN,
     title: 'Monto de Contratación',
-    pre: '$',
-    isDecimal: true,
-    isMoney: true,
-    isBig: true,
   },
   nuevoMonto: {
-    type: 'number',
+    ...MONEY_COLUMN,
     title: 'Nuevo Monto de Contratación',
-    pre: '$',
-    isDecimal: true,
-    isMoney: true,
-    isBig: true,
     inputConfig: {
       isHidden: true,
     },
@@ -105,23 +98,15 @@ export const ObraColumns = toColumnDefsWithShared<ObraModel.Entity>({
     },
   },
   montoPendienteCertificarActualizado: {
-    type: 'number',
+    ...MONEY_COLUMN,
     title: 'Monto Pendiente a Certificar Actualizado',
-    pre: '$',
-    isDecimal: true,
-    isMoney: true,
-    isBig: true,
     inputConfig: {
       isHidden: true,
     },
   },
   presupuestoProximoAnio: {
-    type: 'number',
+    ...MONEY_COLUMN,
     title: 'Presupuesto actualizado 2027 (+20%)',
-    pre: '$',
-    isDecimal: true,
-    isMoney: true,
-    isBig: true,
     inputConfig: {
       isHidden: true,
     },
@@ -251,12 +236,8 @@ export const ObraColumns = toColumnDefsWithShared<ObraModel.Entity>({
     domain: 'url',
   },
   totalPendientePago: {
-    type: 'number',
+    ...MONEY_COLUMN,
     title: 'Total Pendiente de Pago',
-    pre: '$',
-    isDecimal: true,
-    isMoney: true,
-    isBig: true,
   },
   inspectorTitular: {
     type: 'ref',

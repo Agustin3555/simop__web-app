@@ -1,3 +1,4 @@
+import { MONEY_COLUMN } from '@/shared/core/consts'
 import { RedeterminacionModel } from '.'
 import { toColumnDefsWithShared } from '@/shared/core/column.helper'
 
@@ -26,23 +27,15 @@ export const RedeterminacionColumns =
       title: 'Número De Resolución',
     },
     montoTotal: {
-      type: 'number',
+      ...MONEY_COLUMN,
       title: 'Monto Total',
-      pre: '$',
-      isDecimal: true,
-      isMoney: true,
-      isBig: true,
       columnConfig: {
         calc: 'sum',
       },
     },
     nuevoMontoObra: {
-      type: 'number',
+      ...MONEY_COLUMN,
       title: 'Nuevo Monto',
-      pre: '$',
-      isDecimal: true,
-      isMoney: true,
-      isBig: true,
       columnConfig: {
         calc: 'sum',
       },
